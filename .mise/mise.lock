@@ -119,19 +119,19 @@ url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellche
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
 
 [[tools.uv]]
-version = "0.13.10"
+version = "0.13.11"
 backend = "aqua:astral-sh/uv"
 
 [tools.uv."platforms.linux-arm64"]
-checksum = "sha256:14590f644805a6234ffe071154340669e38137f38e60aa9629690119704107d2"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884668"
+checksum = "sha256:93abb5e26e6230ed38085027eb0bea73304c157d0313607a662bc92dbdd1b64c"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.11/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/818783641"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885027"
+checksum = "sha256:302504ac093f11a479d0618c2ebacd08ebeae16eb396b95a306a303a1a5ae6e3"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.11/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/818783888"
 provenance = "github-attestations"
 
 [[tools.yamlfmt]]
