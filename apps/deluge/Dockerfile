@@ -80,8 +80,8 @@ ARG UNRAR_VERSION=7.2.3
 ARG UNRAR_SHA256=3995af0aa32b1505a566da053725551a1f0698dc42b2fdf7ba7d65db0d004e33
 
 # DB-IP's IP to Country Lite (CC BY 4.0, https://db-ip.com), from its publisher. Monthly releases.
-ARG DBIP_MONTH=2026-11
-ARG DBIP_SHA256=75fe430010f6d38a8c4331c202bf0df6ce3221a6e6d823b9e5a6d951e4cf9758
+ARG DBIP_MONTH=2026-12
+ARG DBIP_SHA256=377db6bea7629904eace4bfc84291d1bf9008bc05c71a1b24af2ffa37b10c521
 
 # python-X.Y-dev, read from the interpreter as above: lets zope.interface build its C extension
 # rather than fall back to pure Python
