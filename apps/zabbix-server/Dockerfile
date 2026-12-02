@@ -93,7 +93,7 @@ RUN set -eu; \
 
 # The account, written out rather than created: this busybox has no getent, and these are the ids
 # upstream uses and the homelab Deployment pins with runAsUser 1997 / runAsGroup 1995
-COPY --from=dhi.io/alpine-base:3.24@sha256:ff1709cb32f8094601d524121d945119b36afbe6b2de106e507437b238123692 /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/alpine-base:3.24@sha256:95a344d9d04d2654776d81c5c0f42f791df47428eb26d90d56b5249749f56478 /etc/passwd /etc/group /runtime-etc/
 RUN set -eu; \
     install -d /rootfs/etc; \
     cp /runtime-etc/passwd /runtime-etc/group /rootfs/etc/; \
@@ -102,7 +102,7 @@ RUN set -eu; \
     install -d -o 1997 -g 1995 /rootfs/var/lib/zabbix
 
 
-FROM dhi.io/alpine-base:3.24@sha256:ff1709cb32f8094601d524121d945119b36afbe6b2de106e507437b238123692
+FROM dhi.io/alpine-base:3.24@sha256:95a344d9d04d2654776d81c5c0f42f791df47428eb26d90d56b5249749f56478
 
 COPY --from=build /rootfs/ /
 
