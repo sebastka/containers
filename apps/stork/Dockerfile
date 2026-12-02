@@ -29,7 +29,7 @@ RUN set -eu; \
         isc-stork-server-hook-ldap=~"${VERSION}"
 
 # The runtime image's own accounts, to append to rather than replace
-COPY --from=dhi.io/alpine-base:3.24@sha256:ff1709cb32f8094601d524121d945119b36afbe6b2de106e507437b238123692 /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/alpine-base:3.24@sha256:95a344d9d04d2654776d81c5c0f42f791df47428eb26d90d56b5249749f56478 /etc/passwd /etc/group /runtime-etc/
 
 # Everything the runtime image gets, staged under /rootfs. The package's pre-install script cannot
 # create the account here, since DHI's busybox has no getent, so it is written out instead -- with
@@ -49,7 +49,7 @@ RUN set -eu; \
     install -d -o 100 -g 101 /rootfs/var/lib/stork-server
 
 
-FROM dhi.io/alpine-base:3.24@sha256:ff1709cb32f8094601d524121d945119b36afbe6b2de106e507437b238123692
+FROM dhi.io/alpine-base:3.24@sha256:95a344d9d04d2654776d81c5c0f42f791df47428eb26d90d56b5249749f56478
 
 COPY --from=build /rootfs/ /
 
