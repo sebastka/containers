@@ -116,7 +116,18 @@ def check_libtorrent(dockerfile):
 
 def check_boost(dockerfile):
     current = get_arg(dockerfile, 'BOOST_VERSION')
-    release = github('repos/boostorg/boost/releases/latest')
+
+    # Not releases/latest: that returns the newest release not marked prerelease, and Boost marks
+    # its betas prerelease=false, so boost-1.93.0.beta1 came back as the latest and was built
+    # against for weeks. The tag carries the only reliable signal, as it does for UnRAR below.
+    releases = github('repos/boostorg/boost/releases?per_page=30')
+    release = next(
+        (r for r in releases
+         if re.fullmatch(r'boost-\d+\.\d+\.\d+(-\d+)?', r['tag_name']) and not r['draft']),
+        None,
+    )
+    if release is None:
+        raise RuntimeError('no stable boost-X.Y.Z release in the newest 30')
     version = release['tag_name'].removeprefix('boost-')
     digest = asset_digest(release, f'boost-{version}-b2-nodocs.tar.xz')
     if version == current and digest == get_arg(dockerfile, 'BOOST_SHA256'):
