@@ -4,12 +4,16 @@
 # an S3-compatible bucket. Everything a restore needs is in the image, plus the private key.
 #
 # Debian, where this was Alpine: pg_dump refuses to dump a server newer than itself, and no Alpine
-# branch carries a PostgreSQL 19 client -- not 3.24, not edge. Both projects publish apt
-# repositories and neither publishes apk ones, so the clients now come from PostgreSQL and MariaDB
-# themselves rather than from a distribution, each repository's key checked by fingerprint before
-# anything is installed from it.
-FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-ARG VERSION
+# branch carries a PostgreSQL 19 client -- not 3.24, not edge, and its MariaDB client is two majors
+# behind. Both projects publish apt repositories and neither publishes apk ones, so the clients come
+# from PostgreSQL and MariaDB themselves rather than from a distribution, each repository's key
+# checked by fingerprint before anything is installed from it.
+#
+# The clients are staged rather than installed into the final image. Debian's /usr/bin/pg_dump is a
+# symlink to pg_wrapper, a Perl script, so postgresql-client drags a Perl interpreter in, and
+# mariadb-client brings one too for tools this image never runs. Taking the three binaries and the
+# libraries they link leaves that behind.
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build
 
 # Checked against the keys as downloaded, so a substituted key fails the build rather than signing
 # packages nobody meant to trust
@@ -45,13 +49,9 @@ RUN set -eu; \
         > /etc/apt/sources.list.d/mariadb.list; \
     \
     apt-get update; \
-    apt-get install --yes --quiet --no-install-recommends \
-        age \
-        awscli \
-        gnupg \
-        mariadb-client \
-        postgresql-client \
-        xz-utils; \
+    find /usr/lib /lib/ -name '*.so*' -type f -print0 2>/dev/null \
+        | xargs -0 -r readlink -f | sort -u >/tmp/base-libs.txt; \
+    apt-get install --yes --quiet --no-install-recommends mariadb-client postgresql-client; \
     \
     pg_version="$(dpkg-query -W -f '${Version}' postgresql-client)"; \
     dpkg --compare-versions "${pg_version}" ge 19 \
@@ -65,6 +65,82 @@ RUN set -eu; \
     \
     rm -rf /var/lib/apt/lists/* /tmp/pgdg.asc /tmp/mariadb.asc
 
+# The real pg_dump and pg_restore, not the /usr/bin symlinks to pg_wrapper. The major is globbed so
+# the newest one the metapackage installed is taken without naming it here; more than one match
+# would mean two majors are installed and the glob no longer says which this image would run.
+RUN set -eu; \
+    bindir="$(echo /usr/lib/postgresql/*/bin)"; \
+    case "${bindir}" in \
+        *" "*) echo "several PostgreSQL majors are installed (${bindir}): pick one" >&2; exit 1 ;; \
+    esac; \
+    [ -x "${bindir}/pg_dump" ] \
+        || { echo "no pg_dump under ${bindir}: postgresql-client's layout has changed" >&2; exit 1; }; \
+    \
+    install -D "${bindir}/pg_dump" /rootfs/usr/bin/pg_dump; \
+    install -D "${bindir}/pg_restore" /rootfs/usr/bin/pg_restore; \
+    install -D /usr/bin/mariadb-dump /rootfs/usr/bin/mariadb-dump; \
+    printf '%s\n' "${bindir}/pg_dump" "${bindir}/pg_restore" /usr/bin/mariadb-dump >/tmp/staged.txt; \
+    \
+    for binary in /rootfs/usr/bin/pg_dump /rootfs/usr/bin/pg_restore /rootfs/usr/bin/mariadb-dump; do \
+        ldd "${binary}"; \
+    done | awk '$3 ~ /^\// { print $3 }' | sort -u >/tmp/libs.txt; \
+    test -s /tmp/libs.txt; \
+    \
+    # Staged under the name the loader asks for -- the SONAME ldd reported, not the real file it
+    # resolves to -- or pg_dump looks for libpq.so.5 and finds only libpq.so.5.19. Only what the
+    # base does not already carry, so this stage cannot replace a runtime library with its own
+    # copy, and under /usr because /lib is a symlink there and a directory cannot be copied over it.
+    while read -r lib; do \
+        real="$(readlink -f "${lib}")"; \
+        grep -qxF "${real}" /tmp/base-libs.txt && continue; \
+        case "${lib}" in /lib/*) install -D "${real}" "/rootfs/usr${lib}" ;; \
+                      *) install -D "${real}" "/rootfs${lib}" ;; \
+        esac; \
+        printf '%s\n' "${real}" >>/tmp/staged.txt; \
+    done </tmp/libs.txt; \
+    \
+    # A dpkg entry for every package something was taken from. Staged files are otherwise just
+    # files: dpkg never installed them in the runtime image, so a vulnerability scanner reading
+    # dpkg's database would not know libpq or the clients are in here, and would report the image
+    # clean however old they are. status.d is the layout scanners read beside /var/lib/dpkg/status.
+    install -d /rootfs/var/lib/dpkg/status.d; \
+    xargs -r dpkg -S </tmp/staged.txt | cut -d: -f1 | tr ',' '\n' | tr -d ' ' | sort -u >/tmp/owners.txt; \
+    test -s /tmp/owners.txt; \
+    while read -r package; do \
+        dpkg-query -s "${package}" >"/rootfs/var/lib/dpkg/status.d/${package}"; \
+    done </tmp/owners.txt; \
+    \
+    echo 'staged packages:'; cat /tmp/owners.txt; \
+    find /rootfs -type f | sort
+
+
+# age, the AWS CLI, gnupg, xz and curl come from Debian and need no Perl, so they are installed
+# here rather than staged, and the check below holds them to it. perl-base stays: it is Essential,
+# the base image ships it and dpkg depends on it. What the staging avoids is the interpreter proper
+# -- perl, libperl and perl-modules, some 57 MB of it. gnupg, not just gpg: Debian splits the suite, and the agent it pulls in
+# is what holds a secret key -- without it a PGP recipient can be encrypted to but never generated
+# or restored from.
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ARG VERSION
+
+RUN set -eu; \
+    apt-get update; \
+    apt-get install --yes --quiet --no-install-recommends \
+        age \
+        awscli \
+        ca-certificates \
+        curl \
+        gnupg \
+        xz-utils; \
+    rm -rf /var/lib/apt/lists/*; \
+    \
+    \
+    perl="$(dpkg-query -W -f '${Package} ${Status}\n' perl 'libperl*' 'perl-modules*' 2>/dev/null \
+        | awk '$2 == "install" && $4 == "installed" { print $1 }')"; \
+    [ -z "${perl}" ] \
+        || { echo "a Perl interpreter reached the runtime image: ${perl}" >&2; exit 1; }
+
+COPY --from=build /rootfs/ /
 COPY --chmod=755 assets/dbdump2s3 /usr/local/bin/dbdump2s3
 
 # Numeric, so a Kubernetes runAsNonRoot check can verify it without resolving a name
