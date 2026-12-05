@@ -20,9 +20,11 @@ FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91
 ARG PGDG_KEY_FINGERPRINT=B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 ARG MARIADB_KEY_FINGERPRINT=177F4010FE56CA3336300305F1656F24C74CD1D8
 
-# The series, not a patch release: it serves 13.0.2 today and its patch releases as they appear,
-# the way the base image digest carries patched Debian packages. A major is a deliberate edit.
-ARG MARIADB_SERIES=13.0
+# <major>.rolling, not a fixed series: MariaDB ships a new 13.x every quarter and a pinned one
+# stops moving entirely -- 13.0 sat on 13.0.2 while 13.1 and 13.2 came and went, and no datasource
+# covers deb.mariadb.org to say so. This follows the major, which is where the client version
+# matters: mariadb-dump should be no older than the servers it dumps. A major is a deliberate edit.
+ARG MARIADB_SERIES=13.rolling
 
 # gnupg, not just gpg: Debian splits the suite, and the agent it pulls in is what holds a secret
 # key -- without it a PGP recipient can be encrypted to but never generated or restored from.
