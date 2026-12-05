@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Pin Consistency
+
+'on':
+  # Not a pull request check. The nightly update opens one pull request per app, so a pull request
+  # bumping a single Zabbix app is supposed to disagree with the other two until it merges; a
+  # per-pull-request check would fail every one of them and stall the update flow. This runs after
+  # the nightly window instead, which is when a stalled update leaves the apps drifted apart.
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zabbix:
+    name: Zabbix pins
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: --locked
+
+      - name: Check the Zabbix apps pin the same release
+        run: mise run check-zabbix-pins

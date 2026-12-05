@@ -44,6 +44,35 @@ printf 'shellcheck %s\n' "${files[@]}"
 shellcheck "${files[@]}"
 '''
 
+[tasks.check-zabbix-pins]
+description = "Check the Zabbix apps pin the same release"
+# zabbix-server, zabbix-web-nginx and zabbix-web-php build from one Zabbix tarball, and Zabbix does
+# not support a frontend and a server on different versions. Each is its own app, so the nightly
+# update opens a pull request per app: if one stalls while the others merge, they drift apart and
+# nothing else would say so. Not a pull request check -- a single-app update pull request is
+# supposed to disagree with the others until it merges.
+shell = "bash -c"
+run = '''
+set -euo pipefail
+pins=""
+for dir in apps/zabbix-*/; do
+    app="$(basename "$dir")"
+    version="$(sed -n '/variable "VERSION"/,/^}/p' "$dir/docker-bake.hcl" \
+        | grep -oE 'default[[:space:]]*=[[:space:]]*"[^"]+"' | head -1 | cut -d'"' -f2)"
+    sha="$(grep -oE 'ARG ZABBIX_SHA256=[0-9a-f]{64}' "$dir/Dockerfile" | head -1 | cut -d= -f2)"
+    [ -n "$version" ] && [ -n "$sha" ] \
+        || { echo "cannot read the pin from ${app}: the files have changed shape" >&2; exit 1; }
+    printf '  %-18s %-10s %s\n' "$app" "$version" "${sha:0:16}"
+    pins="${pins}${version} ${sha}"$'\n'
+done
+[ -n "$pins" ] || { echo "no zabbix apps found: this check has stopped checking anything" >&2; exit 1; }
+if [ "$(printf '%s' "$pins" | sort -u | wc -l)" -ne 1 ]; then
+    echo "the Zabbix apps pin different releases; they build from one tarball and must match" >&2
+    exit 1
+fi
+echo "all Zabbix apps pin the same release"
+'''
+
 [tasks.remote-build]
 description = "Trigger a remote build"
 usage = '''
