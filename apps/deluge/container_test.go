@@ -80,4 +80,41 @@ for name, (content, command) in archives.items():
 
 print("libtorrent", libtorrent.__version__, "| plugins", sorted(scanner.available_plugins), "| 8.8.8.8:", country)
 `)
+
+	// patches/pyopenssl-26.patch rewrites generate_ssl_keys() against cryptography, because
+	// pyOpenSSL 26.4 removed OpenSSL.crypto.X509Req. The daemon calls this on its first start, so
+	// a patch that applied but produced nothing usable would not show up until a fresh deployment
+	// failed to come up. Nothing else here starts the daemon, so it is called directly.
+	helpers.RequireCommandSucceeds(t, image, nil, "/opt/deluge/bin/python", "-c", `
+import os, stat, sys, tempfile
+
+import deluge.configmanager
+deluge.configmanager.set_config_dir(tempfile.mkdtemp())
+ssl_dir = deluge.configmanager.get_config_dir("ssl")
+os.makedirs(ssl_dir, exist_ok=True)
+
+from deluge.crypto_utils import generate_ssl_keys
+generate_ssl_keys()
+
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+
+cert_path, key_path = os.path.join(ssl_dir, "daemon.cert"), os.path.join(ssl_dir, "daemon.pkey")
+cert = x509.load_pem_x509_certificate(open(cert_path, "rb").read())
+key = serialization.load_pem_private_key(open(key_path, "rb").read(), password=None)
+
+if cert.subject.rfc4514_string() != "CN=Deluge Daemon":
+    sys.exit(f"unexpected certificate subject: {cert.subject.rfc4514_string()}")
+if cert.public_key().public_numbers() != key.public_key().public_numbers():
+    sys.exit("the certificate does not match the private key")
+if key.key_size < 2048:
+    sys.exit(f"key is only {key.key_size} bits")
+# The daemon's key is its credential: readable by nobody else, as the unpatched code also ensured
+mode = stat.S_IMODE(os.stat(key_path).st_mode)
+if mode & (stat.S_IRWXG | stat.S_IRWXO):
+    sys.exit(f"daemon.pkey is mode {oct(mode)}, readable beyond its owner")
+
+print("ssl keys", key.key_size, "bits |", cert.subject.rfc4514_string(), "| valid",
+      (cert.not_valid_after_utc - cert.not_valid_before_utc).days, "days")
+`)
 }
