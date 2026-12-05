@@ -1,5 +1,8 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  // Only Renovate's built-in presets: the shared home-operations/renovate-config this used to
+  // extend was deleted upstream, which stopped every run. The policy it supplied is below.
+  // :disableRateLimiting, as every update here is its own PR.
   extends: [
     'config:recommended',
     'docker:enableMajor',
@@ -9,6 +12,7 @@
     ':semanticCommits',
   ],
   dependencyDashboard: {
+    // The existing dashboard issue (#2) is found by its title
     title: 'Renovate Dashboard 🤖',
   },
   timezone: 'Europe/Oslo',
@@ -52,6 +56,9 @@
   ],
   customDatasources: {
     stork: {
+      // ISC tags releases on GitHub before publishing the matching Alpine
+      // packages, so tracking github-tags proposes versions that cannot install.
+      // This reads what is actually available from the Cloudsmith repository.
       defaultRegistryUrlTemplate: 'https://api.cloudsmith.io/v1/packages/isc/stork/?query=name:{{packageName}}+distribution:alpine&page_size=100',
       format: 'json',
       transformTemplates: [
@@ -61,6 +68,8 @@
   },
   packageRules: [
     {
+      // Commit messages, labels and groups. A later rule overrides an earlier one, so the app rules
+      // further down replace the type and scope for apps/.
       description: [
         'Commit Messages',
       ],
@@ -141,6 +150,8 @@
       ],
     },
     {
+      // zer0ver: a 0.x minor can break at any time. Label it as a major and put it on its own
+      // major- branch, out of the group PRs below. Must come after the plain minor label.
       description: [
         'Treat 0.x Minor Updates as Major',
       ],
@@ -163,6 +174,7 @@
       groupName: 'github-actions',
     },
     {
+      // Toolchains after the catch-all, so their groupName wins
       description: [
         'Mise Tools Group',
       ],
@@ -261,6 +273,11 @@
       automergeType: 'pr',
     },
     {
+      // matchManagers, not matchDatasources: the github-actions manager emits
+      // github-tags / github-digest datasources, so no datasource is named
+      // github-actions and a matchDatasources rule here never matches anything.
+      // Majors stay manual: new major action releases can change inputs or
+      // runtimes.
       description: [
         'Auto-merge GitHub Actions Updates',
       ],
@@ -290,6 +307,8 @@
       automergeType: 'pr',
     },
     {
+      // A 0.x minor is treated as a major (see above): keep those out of the
+      // blanket rule above so they still get looked at by hand.
       description: [
         'Do Not Auto-merge 0.x Minor Updates',
       ],
@@ -324,6 +343,19 @@
       automergeType: 'pr',
     },
     {
+      // Paperless installs upstream's uv.lock as is, and that lock predates Python 3.15: as of
+      // paperless-ngx 3.5.1, eighteen of the packages it installs have no wheel usable on 3.15
+      // (counting abi3 wheels, which are forward-compatible), among them numpy, scipy, lxml,
+      // psycopg-c, pydantic-core and tantivy. On 3.15 pip would build each from its sdist, which
+      // needs a C and Rust toolchain this image does not carry.
+      //
+      // hiredis 3.3.0 is only the one that fails first and loudest: its setup.py calls
+      // SourceFileLoader.load_module, removed in 3.15 (#213). Forcing a newer hiredis therefore
+      // fixes one blocker of eighteen and is not worth the hand-maintained hash it would cost;
+      // hiredis is optional to redis-py and could equally be pruned, to the same small effect.
+      //
+      // This resolves upstream on its own as those projects publish cp315 wheels and
+      // paperless-ngx's lock picks them up. Re-check the lock, not the release notes.
       description: [
         'Hold Paperless on Python 3.14',
       ],
@@ -339,6 +371,22 @@
       allowedVersions: '/^3\\.14\\./',
     },
   ],
+  // apps/deluge/requirements.txt is compiled by uv, which writes PEP 503 normalised names, and is
+  // pinned with hashes. The pip_requirements manager does not hash anything itself: it bumps the
+  // version in place and then shells out to hashin, which matches the existing line
+  // case-insensitively but not across normalisation. zope-interface is zope.interface on PyPI, so
+  // hashin finds no line to rehash and appends a second entry, leaving the first on the version
+  // Renovate just wrote with the hashes of the version before it; pip then fails --require-hashes
+  // (#144). Names differing only in case -- Twisted, MarkupSafe, pyOpenSSL -- are renamed in place
+  // instead, which is churn rather than corruption.
+  //
+  // Reproduced again on 2026-12-05 against Renovate 44.247.1, whose updateArtifacts still calls
+  // hashin. Deliberately not reported upstream: the nightly recompile below is the better
+  // mechanism regardless, so the fix would not change what this repository does.
+  //
+  // apps/deluge/scripts/update-downloads.py recompiles the file nightly instead, which is also how
+  // its transitive dependencies move, and it keeps the Deluge pin in step with docker-bake.hcl.
+  // setuptools<81 lives in requirements.in.
   pip_requirements: {
     enabled: false,
   },
