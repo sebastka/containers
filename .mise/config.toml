@@ -27,6 +27,23 @@ docker buildx bake --no-cache --metadata-file docker-bake.json --set=*.output=ty
 TEST_IMAGE="$(jq -r '."image-local"."image.name" | sub("^docker.io/library/"; "")' docker-bake.json)" go test -v {{config_root}}/apps/"$usage_app"/...
 '''
 
+[tasks.lint-shell]
+description = "Shellcheck every script in the repository"
+# Found by shebang rather than by name: one script has no extension, and a *.sh glob would quietly
+# stop covering it. An empty match is a failure, not a pass, so a search that stops working says so
+# instead of reporting that nothing is wrong.
+shell = "bash -c"
+run = '''
+set -euo pipefail
+mapfile -d '' files < <(git ls-files -z \
+    | xargs -0 -r awk 'FNR == 1 && /^#!.*(\/|env )(ba|da|k)?sh([[:space:]]|$)/ { printf "%s%c", FILENAME, 0 }')
+# Emptiness is tested through element 0 because mise renders this through Tera first, where a
+# brace followed by a hash opens a comment tag: bash's array-length form cannot appear here
+[ -n "${files[0]:-}" ] || { echo "no scripts matched: the shebang search has stopped working" >&2; exit 1; }
+printf 'shellcheck %s\n' "${files[@]}"
+shellcheck "${files[@]}"
+'''
+
 [tasks.remote-build]
 description = "Trigger a remote build"
 usage = '''
