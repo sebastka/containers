@@ -5,7 +5,6 @@ Collection of container images heavily inspired by [home-operations/containers](
 | App | What it is |
 | --- | --- |
 | [dbdump2s3](apps/dbdump2s3) | PostgreSQL and MariaDB backups, encrypted to an age or PGP recipient and uploaded to S3 |
-| [debian-debug](apps/debian-debug) | Debian with networking, database and troubleshooting tools, to debug from inside a cluster |
 | [deluge](apps/deluge) | Deluge, with libtorrent and its Python binding built from source |
 | [element-admin](apps/element-admin) | Element Admin, the administration interface for a Matrix homeserver |
 | [paperless](apps/paperless) | paperless-ngx, without s6: one process per container |
