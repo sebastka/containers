@@ -1,7 +1,9 @@
 # Input to requirements.txt (see its header). Keep deluge in step with VERSION in docker-bake.hcl.
 # libtorrent is not here: the Dockerfile builds it, with its Python binding, from source.
 deluge==2.2.0
-# Deluge 2.2 discovers its plugins through pkg_resources, removed in setuptools 81
+# setuptools 81 removed pkg_resources, and Deluge 2.2 imports it at the top of pluginmanagerbase
+# and ui_entry: without this pin the daemon does not start at all, it does not merely lose its
+# plugins. Verified against setuptools 84 on 2026-12-05; Deluge has had no release since 2.2.0.
 setuptools<81
 # Reads the GeoIP database (assets/GeoIP.py)
 maxminddb
