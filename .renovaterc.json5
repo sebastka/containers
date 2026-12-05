@@ -231,12 +231,22 @@
       allowedVersions: "/^3\\.14\\./",
     },
   ],
-  // apps/deluge/requirements.txt is compiled by uv and pinned with hashes. The pip_requirements
-  // manager rewrites a version in place but writes the new hashes out as a second entry, under the
-  // name PyPI registers rather than the normalised one uv writes, leaving the first entry on the
-  // old hashes; pip then fails --require-hashes (#144). apps/deluge/scripts/update-downloads.py
-  // recompiles the file nightly instead, which is also how its transitive dependencies move, and
-  // it keeps the Deluge pin in step with docker-bake.hcl. setuptools<81 lives in requirements.in.
+  // apps/deluge/requirements.txt is compiled by uv, which writes PEP 503 normalised names, and is
+  // pinned with hashes. The pip_requirements manager does not hash anything itself: it bumps the
+  // version in place and then shells out to hashin, which matches the existing line
+  // case-insensitively but not across normalisation. zope-interface is zope.interface on PyPI, so
+  // hashin finds no line to rehash and appends a second entry, leaving the first on the version
+  // Renovate just wrote with the hashes of the version before it; pip then fails --require-hashes
+  // (#144). Names differing only in case -- Twisted, MarkupSafe, pyOpenSSL -- are renamed in place
+  // instead, which is churn rather than corruption.
+  //
+  // Reproduced again on 2026-12-05 against Renovate 44.247.1, whose updateArtifacts still calls
+  // hashin. Deliberately not reported upstream: the nightly recompile below is the better
+  // mechanism regardless, so the fix would not change what this repository does.
+  //
+  // apps/deluge/scripts/update-downloads.py recompiles the file nightly instead, which is also how
+  // its transitive dependencies move, and it keeps the Deluge pin in step with docker-bake.hcl.
+  // setuptools<81 lives in requirements.in.
   pip_requirements: {
     enabled: false,
   },
