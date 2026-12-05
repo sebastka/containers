@@ -1,6 +1,6 @@
 # Deluge
 
-Deluge on [Docker Hardened Images](https://hub.docker.com/hardened-images/catalog/dhi/python): built in `dhi.io/python:3.14-alpine3.24-dev`, run on `dhi.io/python:3.14-alpine3.24` (no shell, no package manager, user 65532). Replaces `ghcr.io/home-operations/deluge`, whose plugins do not load (Alpine's package bug, [ALPINE_BUG_REPORT.md](ALPINE_BUG_REPORT.md)) and whose GeoIP lookups never worked.
+Deluge on [Docker Hardened Images](https://hub.docker.com/hardened-images/catalog/dhi/python): built in `dhi.io/python:3.15-alpine3.24-dev`, run on `dhi.io/python:3.15-alpine3.24` (no shell, no package manager, user 65532). Replaces `ghcr.io/home-operations/deluge`, whose plugins do not load (Alpine's package bug, [ALPINE_BUG_REPORT.md](ALPINE_BUG_REPORT.md)) and whose GeoIP lookups never worked.
 
 ## Contents
 
@@ -21,7 +21,7 @@ The entrypoint (`assets/entrypoint.py`) starts `$DELUGE_BIN`, `deluged` (default
 ## Updating
 
 - **Deluge**: `VERSION` in `docker-bake.hcl` and `deluge` in `requirements.in`, then regenerate `requirements.txt`. The build fails when the two disagree.
-- **Python packages**: Renovate updates `requirements.txt`, hashes included; it keeps setuptools below 81 (`.renovaterc.json5`).
-- **libtorrent, Boost, 7-Zip, UnRAR and DB-IP**: `.github/workflows/app-downloads.yaml` runs `scripts/update-downloads.py` every Monday (or by hand, Actions > App Downloads) and opens a pull request with the new versions and their sha256. libtorrent stays on the 2.0 series. UnRAR betas are skipped: the script takes the newest release RARLAB lists as stable. DB-IP moves to the new month once it is published. The script also runs locally, from the repository root.
+- **Python packages**: `requirements.txt` is recompiled from `requirements.in` on every run of `scripts/update-downloads.py`, hashes included, which is also how transitive dependencies move. Renovate must not touch it: its `pip_requirements` manager is disabled for that reason (`.renovaterc.json5`). setuptools is held below 81 in `requirements.in`.
+- **libtorrent, Boost, 7-Zip, UnRAR and DB-IP**: `.github/workflows/app-downloads.yaml` runs `scripts/update-downloads.py` nightly (or by hand, Actions > App Downloads) and opens a pull request with the new versions and their sha256. libtorrent stays on the 2.0 series. UnRAR betas are skipped: the script takes the newest release RARLAB lists as stable. DB-IP moves to the new month once it is published. The script also runs locally, from the repository root.
 
 Once Alpine's package is fixed and home-operations' image ships it, going back to their image is an option, at the cost of the hardened base, GeoIP and the static archive tools.
