@@ -18,9 +18,6 @@ outputs:
   raw:
     description: Raw Version
     value: ${{ steps.versions.outputs.raw }}
-  upstream:
-    description: Upstream Version
-    value: ${{ steps.versions.outputs.upstream }}
 
 runs:
   using: composite
@@ -79,4 +76,3 @@ runs:
           core.setOutput('is-valid-semver', isValidSemver);
           core.setOutput('semantic', semanticVersion);
           core.setOutput('raw', rawVersion);
-          core.setOutput('upstream', upstreamVersion);
