@@ -37,7 +37,9 @@ run = '''
 set -euo pipefail
 mapfile -d '' files < <(git ls-files -z \
     | xargs -0 -r awk 'FNR == 1 && /^#!.*(\/|env )(ba|da|k)?sh([[:space:]]|$)/ { printf "%s%c", FILENAME, 0 }')
-(( ${#files[@]} )) || { echo "no scripts matched: the shebang search has stopped working" >&2; exit 1; }
+# Emptiness is tested through element 0 because mise renders this through Tera first, where a
+# brace followed by a hash opens a comment tag: bash's array-length form cannot appear here
+[ -n "${files[0]:-}" ] || { echo "no scripts matched: the shebang search has stopped working" >&2; exit 1; }
 printf 'shellcheck %s\n' "${files[@]}"
 shellcheck "${files[@]}"
 '''
