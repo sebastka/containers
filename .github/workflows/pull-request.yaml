@@ -142,6 +142,27 @@ jobs:
       - name: Hadolint
         run: git ls-files -z '*Dockerfile' | xargs -0 -r hadolint
 
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: --locked
+
+      # Through the mise task, so this and the pre-commit hook check the same files with the same
+      # shellcheck, and a pull request bumping that version is the one that proves it still passes
+      - name: Shellcheck
+        run: mise run lint-shell
+
   workflow-lint:
     name: Workflow Lint
     runs-on: ubuntu-26.04
@@ -178,6 +199,7 @@ jobs:
       - go-check
       - hadolint
       - prepare
+      - shellcheck
       - workflow-lint
     runs-on: ubuntu-26.04
     permissions: {}
