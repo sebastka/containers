@@ -211,9 +211,19 @@
       automergeType: "pr",
     },
     {
-      // Paperless installs upstream's uv.lock as is, and it pins hiredis 3.3.0, which has no
-      // cp315 wheel; its sdist's setup.py calls SourceFileLoader.load_module, removed in Python
-      // 3.15 (#213). Lift this once paperless-ngx's lock moves to hiredis >= 3.5.0.
+      // Paperless installs upstream's uv.lock as is, and that lock predates Python 3.15: as of
+      // paperless-ngx 3.5.1, eighteen of the packages it installs have no wheel usable on 3.15
+      // (counting abi3 wheels, which are forward-compatible), among them numpy, scipy, lxml,
+      // psycopg-c, pydantic-core and tantivy. On 3.15 pip would build each from its sdist, which
+      // needs a C and Rust toolchain this image does not carry.
+      //
+      // hiredis 3.3.0 is only the one that fails first and loudest: its setup.py calls
+      // SourceFileLoader.load_module, removed in 3.15 (#213). Forcing a newer hiredis therefore
+      // fixes one blocker of eighteen and is not worth the hand-maintained hash it would cost;
+      // hiredis is optional to redis-py and could equally be pruned, to the same small effect.
+      //
+      // This resolves upstream on its own as those projects publish cp315 wheels and
+      // paperless-ngx's lock picks them up. Re-check the lock, not the release notes.
       description: ["Hold Paperless on Python 3.14"],
       matchDatasources: ["docker"],
       matchFileNames: ["apps/paperless/Dockerfile"],
