@@ -2,8 +2,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 name: Labeler
 
+# pull_request, not pull_request_target: GitHub restricts the latter on public repositories by default
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
