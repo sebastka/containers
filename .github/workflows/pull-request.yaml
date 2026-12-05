@@ -107,6 +107,8 @@ jobs:
       - name: Setup Mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: 2026.12.3
           install_args: --locked
 
       - name: Restore Go Modules
@@ -137,6 +139,8 @@ jobs:
       - name: Setup Mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: 2026.12.3
           install_args: --locked
 
       - name: Hadolint
@@ -156,6 +160,8 @@ jobs:
       - name: Setup Mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: 2026.12.3
           install_args: --locked
 
       # Through the mise task, so this and the pre-commit hook check the same files with the same
@@ -177,6 +183,8 @@ jobs:
       - name: Setup Mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: 2026.12.3
           install: false
 
       - name: Resolve linter versions
