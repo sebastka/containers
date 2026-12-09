@@ -110,8 +110,8 @@ RUN \
 RUN \
     mkdir -p /rootfs/usr/local/bin /rootfs/usr/share/GeoIP /rootfs/usr/share/zoneinfo /config-dir \
     && install -m 644 assets/entrypoint.py /rootfs/entrypoint.py \
-    && cp -r defaults /rootfs/defaults \
-    && cp -r /usr/share/zoneinfo/. /rootfs/usr/share/zoneinfo/ \
+    && cp -R defaults /rootfs/defaults \
+    && cp -R /usr/share/zoneinfo/. /rootfs/usr/share/zoneinfo/ \
     \
     && case "${TARGETARCH}" in \
         amd64) arch=x64; sha="${SEVENZIP_SHA256_AMD64}" ;; \
