@@ -7,7 +7,7 @@
 # jbig2enc, for OCRmyPDF's lossless JBIG2 optimisation: not in Debian. Built from its author's
 # release tag (paperless-ngx/builder only has 0.30 packages). Links Leptonica, which Tesseract
 # already brings into the image. Updated with its sha256 by .github/workflows/app-downloads.yaml
-FROM dhi.io/python:3.14.10-debian13-dev@sha256:97a0c68e08541611017c9b9ffcb523026bd7af6ea38d7613cb664f11a3de630c AS jbig2enc
+FROM dhi.io/python:3.14.11-debian13-dev@sha256:9acd777fa1284741006f7dabed2150c2938861ce3b4e675d6d9ef581269a4ba8 AS jbig2enc
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG JBIG2ENC_VERSION=0.32
 ARG JBIG2ENC_SHA256=5b3b1c48617e5b1608f916a78038ea867a2c9eb20c2ff34a78a48a243f655c2a
@@ -27,7 +27,7 @@ RUN \
     && /out/jbig2 --version
 
 
-FROM dhi.io/python:3.14.10-debian13-dev@sha256:97a0c68e08541611017c9b9ffcb523026bd7af6ea38d7613cb664f11a3de630c AS build
+FROM dhi.io/python:3.14.11-debian13-dev@sha256:9acd777fa1284741006f7dabed2150c2938861ce3b4e675d6d9ef581269a4ba8 AS build
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG VERSION
 
@@ -98,8 +98,8 @@ RUN \
 # Everything the runtime image gets besides /opt/paperless and /usr/src/paperless, under /rootfs:
 # the packages above with their dependencies (minus what the runtime image has), jbig2enc, the
 # fontconfig cache, and the helper commands.
-COPY --from=dhi.io/python:3.14.10-debian13@sha256:75a3b02152589b901de2ac17af87e0518eed436d27c0211ab86876a31d8c4661 /var/lib/dpkg /runtime-dpkg
-COPY --from=dhi.io/python:3.14.10-debian13@sha256:75a3b02152589b901de2ac17af87e0518eed436d27c0211ab86876a31d8c4661 /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/python:3.14.11-debian13@sha256:753c5a4bd29e9f810a62ece999660d09c1a92c8b2854a13eb646bfb89f8b58a0 /var/lib/dpkg /runtime-dpkg
+COPY --from=dhi.io/python:3.14.11-debian13@sha256:753c5a4bd29e9f810a62ece999660d09c1a92c8b2854a13eb646bfb89f8b58a0 /etc/passwd /etc/group /runtime-etc/
 COPY --from=jbig2enc /out/jbig2 /rootfs/usr/local/bin/jbig2
 RUN \
     python3 scripts/stage-packages.py /runtime-dpkg /rootfs ${RUNTIME_PACKAGES} \
@@ -116,7 +116,7 @@ RUN \
     && echo 'paperless:x:1000:' >> /rootfs/etc/group
 
 
-FROM dhi.io/python:3.14.10-debian13@sha256:75a3b02152589b901de2ac17af87e0518eed436d27c0211ab86876a31d8c4661
+FROM dhi.io/python:3.14.11-debian13@sha256:753c5a4bd29e9f810a62ece999660d09c1a92c8b2854a13eb646bfb89f8b58a0
 
 ENV PATH="/opt/paperless/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
     PYTHONDONTWRITEBYTECODE=1 \
