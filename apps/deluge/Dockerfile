@@ -7,7 +7,7 @@
 # developed against (it requires >= 1.2, and also runs on 2.1). PyPI only has musl wheels of 2.1, up
 # to Python 3.13. Boost.Python, libtorrent and the C++ runtime are linked statically into the
 # binding, which then only needs musl and the runtime image's OpenSSL.
-FROM dhi.io/python:3.15.2-alpine3.24-dev@sha256:75311c8fbe67067e3fdec0dd468e578ea99e991b4ce2897ad5e505025bd374b0 AS libtorrent
+FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:bc7c121f0927656bbbc729291a6a9ec93d88da9d905696e7980cfc03e259c963 AS libtorrent
 
 # Updated with their sha256 by .github/workflows/app-downloads.yaml
 ARG BOOST_VERSION=1.92.0
@@ -64,7 +64,7 @@ RUN \
     && PYTHONPATH=/out python3 -c 'import libtorrent; print("libtorrent", libtorrent.__version__)'
 
 
-FROM dhi.io/python:3.15.2-alpine3.24-dev@sha256:75311c8fbe67067e3fdec0dd468e578ea99e991b4ce2897ad5e505025bd374b0 AS build
+FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:bc7c121f0927656bbbc729291a6a9ec93d88da9d905696e7980cfc03e259c963 AS build
 ARG VERSION
 ARG TARGETARCH
 
@@ -155,7 +155,7 @@ RUN \
         /rootfs/usr/local/bin/bsdtar /rootfs/usr/local/bin/bsdunzip /rootfs/usr/lib/archive-tools/*
 
 
-FROM dhi.io/python:3.15.2-alpine3.24@sha256:99c30cbb849109c71aa2653796fd4b29e5e036c4f5bb9bbd5b29b6ee8294b3e5
+FROM dhi.io/python:3.15.3-alpine3.24@sha256:1fc4f161e003d39e2adf9bfaf74c09a8c9d2b53f8c77388957880ee4c021cda6
 
 ENV DELUGE_BIN="deluged" \
     XDG_CONFIG_HOME="/config" \
