@@ -98,8 +98,8 @@ RUN \
 # Everything the runtime image gets besides /opt/paperless and /usr/src/paperless, under /rootfs:
 # the packages above with their dependencies (minus what the runtime image has), jbig2enc, the
 # fontconfig cache, and the helper commands.
-COPY --from=dhi.io/python:3.14.11-debian13@sha256:753c5a4bd29e9f810a62ece999660d09c1a92c8b2854a13eb646bfb89f8b58a0 /var/lib/dpkg /runtime-dpkg
-COPY --from=dhi.io/python:3.14.11-debian13@sha256:753c5a4bd29e9f810a62ece999660d09c1a92c8b2854a13eb646bfb89f8b58a0 /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/python:3.14.11-debian13@sha256:b1b0ac67beb776b470bbd163b2b686753f0ebeefe395f29aaed584fb1c270659 /var/lib/dpkg /runtime-dpkg
+COPY --from=dhi.io/python:3.14.11-debian13@sha256:b1b0ac67beb776b470bbd163b2b686753f0ebeefe395f29aaed584fb1c270659 /etc/passwd /etc/group /runtime-etc/
 COPY --from=jbig2enc /out/jbig2 /rootfs/usr/local/bin/jbig2
 RUN \
     python3 scripts/stage-packages.py /runtime-dpkg /rootfs ${RUNTIME_PACKAGES} \
@@ -116,7 +116,7 @@ RUN \
     && echo 'paperless:x:1000:' >> /rootfs/etc/group
 
 
-FROM dhi.io/python:3.14.11-debian13@sha256:753c5a4bd29e9f810a62ece999660d09c1a92c8b2854a13eb646bfb89f8b58a0
+FROM dhi.io/python:3.14.11-debian13@sha256:b1b0ac67beb776b470bbd163b2b686753f0ebeefe395f29aaed584fb1c270659
 
 ENV PATH="/opt/paperless/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
     PYTHONDONTWRITEBYTECODE=1 \
