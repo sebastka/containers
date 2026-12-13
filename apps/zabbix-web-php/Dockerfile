@@ -10,7 +10,7 @@
 # pgsql and sockets. pgsql alone is fatal, since the frontend could not reach its database.
 # Checked against php-8.6.0 from the mirror on 2026-12-05. The base layers are still the hardened
 # ones; the PHP packages are stock Alpine.
-FROM dhi.io/alpine-base:3.24-dev@sha256:bddc9927bca43868e2e22f8e459f98d8bd3bd5ba8320d2975681f17985efaa9a AS build
+FROM dhi.io/alpine-base:3.24-dev@sha256:cdc51d58919256bfa91c3aad5ec6e310792d30343fdc1cbf4ab608f042c419cb AS build
 ARG VERSION
 
 # Updated with VERSION by .github/workflows/app-downloads.yaml
