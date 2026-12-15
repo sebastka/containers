@@ -11,11 +11,12 @@ The source is a named build context in `docker-bake.hcl`, a git checkout of the 
 
 It ships the built assets and a **placeholder** server block that answers every path, `/health` included, with `503` and a message saying so. That is deliberate: an image with no site configuration must not look healthy to a probe. **The deployment supplies the real server block.**
 
-Upstream's image instead carries two start-up scripts. Neither is here:
+Upstream's image instead carries three start-up scripts. None of them is here:
 
 | upstream script | what it did | why not here |
 | --- | --- | --- |
 | `configure-listen.sh` | probed `/proc/net` for IPv4/IPv6 and generated the `listen` directives | your server block states its own, and it knows the cluster's address families |
+| `configure-csp.sh` | wrote `/tmp/csp.conf`, the `img-src` and `connect-src` the CSP in `security_headers.conf` reads from two `map` variables | run once at build time instead, to `/etc/nginx/csp.conf` — see below |
 | `replace-config.sh` | injected `SERVER_NAME` into `index.html` | not nginx configuration at all — see below |
 
 ### What your server block has to do
@@ -60,7 +61,21 @@ Also shipped, for that block to include:
 | path | contents |
 | --- | --- |
 | `/etc/nginx/security_headers.conf` | upstream's CSP, `X-Frame-Options`, `X-Content-Type-Options`, `X-Robots-Tag` |
-| `/etc/nginx/conf.d/http_customisations.conf` | upstream's `set_real_ip_from` and `real_ip_header`, minus their `server_tokens`, which the hardened `nginx.conf` already sets and nginx refuses to see twice |
+| `/etc/nginx/conf.d/http_customisations.conf` | upstream's `set_real_ip_from` and `real_ip_header`, minus their `server_tokens`, which the hardened `nginx.conf` already sets and nginx refuses to see twice. Their `include /tmp/csp.conf` points at `/etc/nginx/csp.conf` here |
+| `/etc/nginx/csp.conf` | the `$csp_img_src` and `$csp_connect_src` maps the CSP reads, generated at build time by upstream's own `configure-csp.sh` |
+
+### The content security policy
+
+`security_headers.conf` does not spell out its `img-src` and `connect-src`: it reads them from two `map` variables that upstream's `configure-csp.sh` writes on start-up, so that `LOCKED_DOWN=true` can narrow them to the deployment's own servers. With no start-up scripts here, the build runs that script once and ships the result, so the policy is the one the script writes when `LOCKED_DOWN` is unset — `img-src 'self' blob: data: https:` and `connect-src *`, exactly what upstream hardcoded before they made it configurable.
+
+To lock it down, mount your own file over `/etc/nginx/csp.conf`:
+
+```nginx
+map "" $csp_img_src     { default "'self' blob: data:"; }
+map "" $csp_connect_src { default "'self' https://synapse.example.com https://mas.example.com https://api.github.com https://docs.element.io"; }
+```
+
+Both maps have to be defined whatever you do: nginx refuses to start with `unknown "csp_img_src" variable` if a server block includes `security_headers.conf` and nothing defines them.
 
 ### The runtime configuration
 

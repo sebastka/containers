@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "COMMIT" {
   // renovate: datasource=git-refs depName=https://github.com/element-hq/element-admin branch=main
-  default = "888eadb880d6cb82ba7310bfadd7d536b9d0cc14"
+  default = "e3ee9871ba613096a0f2feda95459930e96bf6a4"
 }
 
 variable "VERSION" {
