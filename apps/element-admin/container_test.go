@@ -19,6 +19,21 @@ func Test(t *testing.T) {
 	helpers.RequireFileExists(t, image, "/etc/nginx/security_headers.conf")
 	helpers.RequireFileExists(t, image, "/etc/nginx/conf.d/http_customisations.conf")
 
+	// The CSP maps security_headers.conf reads, which upstream writes from a start-up script this
+	// image does not have, so the build settles them instead. Both halves are checked: the file
+	// defines every variable the header uses, and http_customisations.conf includes it from here
+	// rather than from the /tmp path upstream's script writes -- nginx refuses to start either way
+	// round, with "open() /tmp/csp.conf failed" or "unknown csp_img_src variable".
+	helpers.RequireCommandSucceeds(t, image, nil, "sh", "-c",
+		`set -e
+		grep -qx 'include /etc/nginx/csp.conf;' /etc/nginx/conf.d/http_customisations.conf \
+			|| { echo "http_customisations.conf does not include /etc/nginx/csp.conf"; exit 1; }
+		grep -o '[$]csp_[a-z_]*' /etc/nginx/security_headers.conf | sort -u \
+			| while read -r variable; do
+				  grep -qF "${variable} {" /etc/nginx/csp.conf \
+					  || { echo "csp.conf does not define ${variable}"; exit 1; }
+			  done`)
+
 	// Upstream draws its logo in a React component and ships no icon file, so this one is built
 	// from that component (see README.md). Browsers request it unprompted, so it is served from
 	// /dist like any other asset. The header is checked rather than just the name: a rasteriser

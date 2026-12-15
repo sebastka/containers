@@ -79,17 +79,34 @@ COPY --from=favicon /favicon.ico dist/favicon.ico
 RUN find dist -type f ! -name '*.gz' -exec gzip -9 -k {} + \
     && ln -s /tmp/index.runtime.html dist/
 
-# The two nginx snippets worth keeping, for a deployment's server block to include. Not upstream's
+# The nginx snippets worth keeping, for a deployment's server block to include. Not upstream's
 # default.conf: it includes a listen file their start-up script generated, which this image has no
 # script to write. nginx refuses a duplicate server_tokens and the hardened nginx.conf already sets
 # it, so upstream's line is dropped -- after checking it still says exactly what the base says, so
 # a change on either side stops the build instead of silently losing a directive.
+#
+# csp.conf is the listen file's story again. security_headers.conf no longer spells out the CSP's
+# img-src and connect-src: it reads them from two map variables that 40-configure-csp.sh writes to
+# /tmp/csp.conf on start-up, and http_customisations.conf includes that path, so without a script
+# nginx stops at "open() /tmp/csp.conf failed" before serving anything. Running upstream's own
+# script here settles those maps at build time, to the policy it writes when LOCKED_DOWN is unset
+# -- the one this image served before they made it configurable -- and the include is pointed at
+# the result. A deployment wanting the locked-down policy mounts its own file there; see README.md.
 RUN set -eu; \
     mkdir -p /rootfs/etc/nginx/conf.d; \
     grep -qx 'server_tokens off;' docker/http_customisations.conf \
         || { echo "docker/http_customisations.conf no longer sets 'server_tokens off;': compare it with the base image's nginx.conf before dropping anything" >&2; exit 1; }; \
-    grep -vx 'server_tokens off;' docker/http_customisations.conf \
-        >/rootfs/etc/nginx/conf.d/http_customisations.conf; \
+    grep -qx 'include /tmp/csp.conf;' docker/http_customisations.conf \
+        || { echo "docker/http_customisations.conf no longer includes /tmp/csp.conf: find what writes the CSP maps now before rewriting that line" >&2; exit 1; }; \
+    sh docker/configure-csp.sh /rootfs/etc/nginx/csp.conf; \
+    grep -o '[$]csp_[a-z_]*' docker/security_headers.conf | sort -u \
+        | while read -r variable; do \
+              grep -qF "${variable} {" /rootfs/etc/nginx/csp.conf \
+                  || { echo "security_headers.conf reads ${variable}, which configure-csp.sh does not define: nginx would refuse to start" >&2; exit 1; }; \
+          done; \
+    sed -e '/^server_tokens off;$/d' \
+        -e 's|^include /tmp/csp\.conf;$|include /etc/nginx/csp.conf;|' \
+        docker/http_customisations.conf >/rootfs/etc/nginx/conf.d/http_customisations.conf; \
     cp docker/security_headers.conf /rootfs/etc/nginx/security_headers.conf
 
 
