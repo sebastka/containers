@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/grype.json
+
+# Shared libraries are catalogued twice: once from the distro's package database, and once by
+# fingerprinting the file. The second match carries only the upstream version, so distro backports
+# do not apply to it -- grype reads 7.1.6 off libavcodec.so and matches "FFmpeg before 8.1", though
+# Debian fixed that in 7:7.1.4-0+deb13u1 (DSA-6268-1). The package database already covers them.
+exclude:
+  - "**/*.so*"

@@ -5,6 +5,7 @@
 !.gitattributes
 !.github
 !.gitignore
+!.grype.yaml
 !.lefthook.toml
 !.mise
 !.renovaterc.json5
