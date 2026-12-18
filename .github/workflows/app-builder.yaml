@@ -94,7 +94,8 @@ jobs:
       fail-fast: false
       matrix:
         platform: ${{ fromJson(needs.plan.outputs.platforms) }}
-    runs-on: ${{ startsWith(matrix.platform, 'linux/arm') && 'ubuntu-latest-arm' || 'ubuntu-latest' }}
+    # GitHub publishes no -latest label for arm64, so that half stays version-pinned
+    runs-on: ${{ startsWith(matrix.platform, 'linux/arm') && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: write
