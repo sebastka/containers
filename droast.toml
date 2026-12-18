@@ -4,11 +4,11 @@
 #                      image digest is the pin, so pinning packages would break security updates
 #   DF057              RUN pipe without pipefail (DL4006)
 #   DF007/DF070        COPY . widening cache invalidation: that tree is the build input
-#   DF033/DF096        read the source tree, not the build context: every .dockerignore starts
-#                      with `/*`, and the app without one gets include/.dockerignore rsynced in
+#   DF096              every .dockerignore starts with `/*`, which already excludes the .env,
+#                      .git, *.pem, *.key and ssh keys it looks for, and more besides
 #
 # DL3066 had no droast equivalent and nothing here trips it: every image sets a numeric USER.
-skip = ["DF005", "DF007", "DF033", "DF051", "DF052", "DF057", "DF070", "DF096"]
+skip = ["DF005", "DF007", "DF051", "DF052", "DF057", "DF070", "DF096"]
 
 # Hadolint failed on any finding; droast fails only on errors by default.
 fail-on = "warning"
