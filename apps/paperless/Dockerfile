@@ -33,7 +33,7 @@ ARG VERSION
 
 # The release tarball: backend, prebuilt frontend, collected static files, compiled translations,
 # and the hash-locked requirements. Updated with its sha256 by .github/workflows/app-downloads.yaml
-ARG PAPERLESS_SHA256=df4e292a3cbaf0fea77675f9172dea2f6534f74efa00baf180aea1bf4280327b
+ARG PAPERLESS_SHA256=3a78744c5a2ac3480bb72963a40528ae340a5792aadd6b5b12f7f6648b81942a
 
 ENV DEBIAN_FRONTEND=noninteractive
 
