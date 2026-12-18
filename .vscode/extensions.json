@@ -1,0 +1,6 @@
+{
+  // VS Code ships no json5 language of its own: without this, .renovaterc.json5 opens as plain text.
+  "recommendations": [
+    "BlueGlassBlock.better-json5"
+  ]
+}
