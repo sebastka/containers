@@ -390,4 +390,9 @@
   pip_requirements: {
     enabled: false,
   },
+  // Off by default in Renovate. flake.nix tracks the nixos-unstable branch, so this is what moves
+  // flake.lock when that branch does; without it the devshell's nixpkgs would never be updated.
+  nix: {
+    enabled: true,
+  },
 }

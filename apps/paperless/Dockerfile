@@ -13,7 +13,6 @@ ARG JBIG2ENC_VERSION=0.32
 ARG JBIG2ENC_SHA256=5b3b1c48617e5b1608f916a78038ea867a2c9eb20c2ff34a78a48a243f655c2a
 
 ENV DEBIAN_FRONTEND=noninteractive
-# hadolint ignore=DL3008
 RUN apt-get update && apt-get install --yes --quiet --no-install-recommends build-essential cmake curl gzip libleptonica-dev pkg-config
 
 WORKDIR /src
@@ -63,7 +62,6 @@ ARG RUNTIME_PACKAGES="\
 # uses the C one.
 ARG PGDG_KEY_FINGERPRINT=B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 
-# hadolint ignore=DL3008
 RUN \
     apt-get update \
     && apt-get install --yes --quiet --no-install-recommends ca-certificates curl gpg \

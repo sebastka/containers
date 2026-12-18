@@ -1,10 +1,10 @@
 .*
 !.dockerignore
 !.editorconfig
+!.envrc
 !.gitattributes
 !.github
 !.gitignore
-!.hadolint.yaml
 !.lefthook.toml
 !.mise
 !.renovaterc.json5

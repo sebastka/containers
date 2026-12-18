@@ -16,7 +16,7 @@ concurrency:
 jobs:
   prepare:
     name: Prepare
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -95,7 +95,7 @@ jobs:
 
   go-check:
     name: Go Compile & Vet
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -125,9 +125,9 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-  hadolint:
-    name: Hadolint
-    runs-on: ubuntu-26.04
+  droast:
+    name: Droast
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -143,12 +143,14 @@ jobs:
           version: 2026.12.11
           install_args: --locked
 
-      - name: Hadolint
-        run: git ls-files -z '*Dockerfile' | xargs -0 -r hadolint
+      # droast.toml sets shellcheck.mode = "required": a missing shellcheck fails rather than
+      # silently skipping the shell analysis
+      - name: Droast
+        run: git ls-files -z '*Dockerfile' | xargs -0 -r droast --no-roast
 
   shellcheck:
     name: Shellcheck
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -171,7 +173,7 @@ jobs:
 
   workflow-lint:
     name: Workflow Lint
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -205,11 +207,11 @@ jobs:
     needs:
       - build
       - go-check
-      - hadolint
+      - droast
       - prepare
       - shellcheck
       - workflow-lint
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Any jobs failed?

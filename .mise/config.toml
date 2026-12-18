@@ -1,11 +1,17 @@
+# 2026.10.x rewrites mise.lock rather than reading it, dropping checksum_source from every entry
+# it touches. The floor only has to stop a distribution's older package; CI's pin is well above it.
+min_version = "2026.11.6"
+
 [settings]
 experimental = true
 
 [tools]
 actionlint = "1.7.12"
 gh = "2.108.0"
+# droast, not hadolint: it uses the shellcheck pinned below instead of bundling its own, so a
+# shell rule only moves when Renovate bumps shellcheck (#536). Not in mise's registry.
+"github:immanuwell/dockerfile-roast" = "1.9.0"
 go = "1.27.5"
-hadolint = "2.16.1"
 jq = "1.8.2"
 lefthook = "2.3.3"
 node = "26.15.1"

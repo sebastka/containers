@@ -1,0 +1,20 @@
+# Converted from .hadolint.yaml with `droast init --from-hadolint`.
+#
+#   DF005/DF051/DF052  apt/pip/apk without a pinned version (DL3008/DL3013/DL3018): the base
+#                      image digest is the pin, so pinning packages would break security updates
+#   DF057              RUN pipe without pipefail (DL4006)
+#   DF007/DF070        COPY . widening cache invalidation: that tree is the build input
+#   DF033/DF096        read the source tree, not the build context: every .dockerignore starts
+#                      with `/*`, and the app without one gets include/.dockerignore rsynced in
+#
+# DL3066 had no droast equivalent and nothing here trips it: every image sets a numeric USER.
+skip = ["DF005", "DF007", "DF033", "DF051", "DF052", "DF057", "DF070", "DF096"]
+
+# Hadolint failed on any finding; droast fails only on errors by default.
+fail-on = "warning"
+
+# "required", not "auto": a missing shellcheck is a broken environment, not a reason to skip the
+# shell analysis. SC3060 was excluded under Hadolint and has no DF equivalent to convert.
+[shellcheck]
+mode = "required"
+exclude = ["SC3060"]
