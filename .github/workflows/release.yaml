@@ -30,7 +30,7 @@ permissions:
 jobs:
   prepare:
     name: Prepare
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -59,7 +59,7 @@ jobs:
     name: Get Changed Apps
     needs:
       - prepare
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -130,7 +130,7 @@ jobs:
       - build
       - changed
       - prepare
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Any jobs failed?

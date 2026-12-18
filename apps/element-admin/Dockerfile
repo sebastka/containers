@@ -26,8 +26,8 @@ RUN set -eu; \
     apk add --no-cache icoutils rsvg-convert
 
 COPY scripts/extract-logo.py /extract-logo.py
-# src is a named build context from docker-bake.hcl, not a stage, which hadolint cannot see
-# hadolint ignore=DL3022
+# src is a named build context from docker-bake.hcl, not a stage, which a linter cannot see
+# droast ignore=DF049 reason="src is a docker-bake.hcl named context, not a build stage"
 COPY --from=src src/components/logo.tsx /logo.tsx
 
 # Recoloured on the way out: Element's own mark is a green disc, and a tab of this next to a tab
@@ -53,8 +53,8 @@ ENV PNPM_HOME="/pnpm" \
     PATH="/pnpm:${PATH}"
 
 WORKDIR /app
-# src is a named build context from docker-bake.hcl, not a stage, which hadolint cannot see
-# hadolint ignore=DL3022
+# src is a named build context from docker-bake.hcl, not a stage, which a linter cannot see
+# droast ignore=DF049 reason="src is a docker-bake.hcl named context, not a build stage"
 COPY --from=src . .
 
 # corepack ships with this image, so pnpm comes from the version the repo asks for in its

@@ -31,7 +31,7 @@ concurrency:
 jobs:
   plan:
     name: Plan
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -94,7 +94,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: ${{ fromJson(needs.plan.outputs.platforms) }}
-    runs-on: ${{ startsWith(matrix.platform, 'linux/arm') && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    runs-on: ${{ startsWith(matrix.platform, 'linux/arm') && 'ubuntu-latest-arm' || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: write
@@ -239,7 +239,7 @@ jobs:
   merge:
     if: ${{ inputs.release }}
     name: Merge
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     needs:
       - build
     permissions:
@@ -340,7 +340,7 @@ jobs:
     name: Attest
     needs:
       - merge
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     env:
       APP: ${{ inputs.app }}
       REPO_OWNER: ${{ github.repository_owner }}
@@ -378,7 +378,7 @@ jobs:
     name: Size Diff
     needs:
       - build
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -417,7 +417,7 @@ jobs:
     needs:
       - plan
       - attest
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -464,7 +464,7 @@ jobs:
       - attest
       - announce
     name: Notify
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:

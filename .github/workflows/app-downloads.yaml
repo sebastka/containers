@@ -22,7 +22,7 @@ permissions:
 jobs:
   plan:
     name: Plan
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     outputs:
       apps: ${{ steps.apps.outputs.apps }}
     steps:
@@ -41,7 +41,7 @@ jobs:
     name: Update (${{ matrix.app }})
     needs:
       - plan
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         app: ${{ fromJSON(needs.plan.outputs.apps) }}

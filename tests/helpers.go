@@ -1,15 +1,19 @@
 package helpers
 
 import (
+	"archive/tar"
 	"context"
 	"fmt"
+	"io"
 	"os"
+	"path"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
+	tcexec "github.com/testcontainers/testcontainers-go/exec"
 	"github.com/testcontainers/testcontainers-go/log"
 	"github.com/testcontainers/testcontainers-go/wait"
 
@@ -146,14 +150,12 @@ func RequireHTTPEndpoint(t *testing.T, image string, httpConfig HTTPTestConfig, 
 	_ = runContainer(t, t.Context(), image, opts...)
 }
 
-// RequireFileExists tests that a file exists in the image by inspecting its filesystem directly,
-// without starting the container. Works for images with no shell or executables.
-func RequireFileExists(t *testing.T, image string, filePath string) {
+// createStopped creates a container from image without starting it, so an image's filesystem can
+// be read without running anything in it.
+func createStopped(t *testing.T, image string) (*dockerclient.Client, string) {
 	t.Helper()
 
-	ctx := t.Context()
-
-	ctr, err := testcontainers.Run(ctx, image,
+	ctr, err := testcontainers.Run(t.Context(), image,
 		testcontainers.WithNoStart(),
 		testcontainers.WithCmd("/"),
 		testcontainers.WithLogger(log.TestLogger(t)),
@@ -163,10 +165,48 @@ func RequireFileExists(t *testing.T, image string, filePath string) {
 
 	cli, err := dockerclient.New(dockerclient.FromEnv)
 	require.NoError(t, err)
-	defer cli.Close()
+	t.Cleanup(func() { _ = cli.Close() })
 
-	_, err = cli.ContainerStatPath(ctx, ctr.GetContainerID(), dockerclient.ContainerStatPathOptions{Path: filePath})
+	return cli, ctr.GetContainerID()
+}
+
+// RequireFileExists tests that a file exists in the image by inspecting its filesystem directly,
+// without starting the container. Works for images with no shell or executables.
+func RequireFileExists(t *testing.T, image string, filePath string) {
+	t.Helper()
+
+	cli, id := createStopped(t, image)
+
+	_, err := cli.ContainerStatPath(t.Context(), id, dockerclient.ContainerStatPathOptions{Path: filePath})
 	require.NoError(t, err, "file %q should exist in image %q", filePath, image)
+}
+
+// ListFiles returns the absolute paths of all regular files under dir in the image, without starting
+// the container. Works for images with no shell or executables.
+func ListFiles(t *testing.T, image string, dir string) []string {
+	t.Helper()
+
+	dir = path.Clean(dir)
+	cli, id := createStopped(t, image)
+
+	res, err := cli.CopyFromContainer(t.Context(), id, dockerclient.CopyFromContainerOptions{SourcePath: dir})
+	require.NoError(t, err, "directory %q should exist in image %q", dir, image)
+	defer res.Content.Close()
+
+	var files []string
+	tr := tar.NewReader(res.Content)
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		if hdr.Typeflag == tar.TypeReg {
+			// tar entries are relative to the parent of dir, e.g. "nginx/conf.d/default.conf"
+			files = append(files, path.Join(path.Dir(dir), hdr.Name))
+		}
+	}
+	return files
 }
 
 // RequireCommandSucceeds tests that a command runs successfully in the container (exit code 0)
@@ -187,4 +227,16 @@ func RequireCommandSucceeds(t *testing.T, image string, config *ContainerConfig,
 	ctx := t.Context()
 	container := runContainer(t, ctx, image, opts...)
 	requireExitZero(t, ctx, container, fmt.Sprintf("command '%s %v' should succeed", entrypoint, args))
+}
+
+// RequireExecSucceeds runs a command inside an already running container and asserts it exits 0,
+// where RequireCommandSucceeds starts a fresh one.
+func RequireExecSucceeds(t *testing.T, c testcontainers.Container, cmd ...string) {
+	t.Helper()
+
+	code, reader, err := c.Exec(t.Context(), cmd, tcexec.Multiplexed())
+	require.NoError(t, err)
+	output, err := io.ReadAll(reader)
+	require.NoError(t, err)
+	require.Equal(t, 0, code, "command %v should succeed, output: %s", cmd, output)
 }

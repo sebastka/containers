@@ -12,7 +12,7 @@ glob = ["*.yaml"]
 stage_fixed = true
 
 [pre-commit.commands.lint-dockerfile]
-run = "hadolint {staged_files}"
+run = "droast --no-roast {staged_files}"
 glob = ["**/Dockerfile"]
 
 [pre-commit.commands.lint-shell]

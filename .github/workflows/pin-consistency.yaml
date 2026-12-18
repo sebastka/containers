@@ -17,7 +17,7 @@ permissions:
 jobs:
   zabbix:
     name: Zabbix pins
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
