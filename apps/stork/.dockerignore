@@ -1,0 +1,2 @@
+# No exceptions: every COPY in the Dockerfile is --from= a stage or an image.
+/*
