@@ -187,19 +187,26 @@ jobs:
         with:
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.12.11
-          install: false
+          install_args: --locked actionlint shellcheck zizmor
 
-      - name: Resolve linter versions
-        id: tools
+      # Run directly rather than through home-operations/.github's workflow-lint action, which
+      # passes -shellcheck= (empty) and so never checks a run: block. The ignore list is that
+      # action's, carried over: the first two are mise task keys actionlint does not know, the
+      # next two are the $/ self-repo syntax, and the last is a runner label newer than its list.
+      - name: Actionlint
         run: |-
-          echo "actionlint=$(mise config get tools.actionlint)" >> "$GITHUB_OUTPUT"
-          echo "zizmor=$(mise config get tools.zizmor)" >> "$GITHUB_OUTPUT"
+          actionlint -color -shellcheck=shellcheck \
+            -ignore 'unexpected key "(background|cancel|parallel|wait|wait-all)" for step' \
+            -ignore 'step must run script with "run" section or run action with "uses" section' \
+            -ignore 'specifying action "\$/.*" in invalid format because ref is missing' \
+            -ignore 'reusable workflow call "\$/.*" at "uses" is not following the format' \
+            -ignore 'label "ubuntu-26\.04(-arm)?" is unknown'
 
-      - name: Lint workflows
-        uses: home-operations/.github/actions/workflow-lint@1d6eebfd2066f2aa84939e573e56f60d8d2ed85f # workflow-lint-v1.0.4
-        with:
-          actionlint-version: ${{ steps.tools.outputs.actionlint }}
-          zizmor-version: ${{ steps.tools.outputs.zizmor }}
+      - name: Zizmor
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --color=always --no-progress .
 
   status:
     if: ${{ !cancelled() }}
