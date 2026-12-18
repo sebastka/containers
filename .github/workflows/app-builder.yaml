@@ -309,6 +309,9 @@ jobs:
               annotations+=(--annotation "index:${annotation}")
           done
 
+          # Both substitutions below have to word-split: one yields a -t flag per tag, the other
+          # one digest reference per platform. Quoting either would pass a single argument.
+          # shellcheck disable=SC2046
           docker buildx imagetools create \
               "${annotations[@]}" \
               $(jq --raw-output --compact-output --arg image "$IMAGE" '.target."docker-metadata-action".tags | map(select(startswith($image)) | "-t " + .) | join(" ")' "${RUNNER_TEMP}/docker-metadata-action-bake.json") \
