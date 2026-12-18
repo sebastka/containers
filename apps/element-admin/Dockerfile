@@ -110,7 +110,7 @@ RUN set -eu; \
     cp docker/security_headers.conf /rootfs/etc/nginx/security_headers.conf
 
 
-FROM dhi.io/nginx:1-alpine3.24@sha256:4febb3e0d2191a61140711247dabbcca7b52ed04d61b4883f329c14f34d1cfd5
+FROM dhi.io/nginx:1-alpine3.24@sha256:8c62b4e93c82a47c7f6d7c1f2ae59690dfa1f9a183141c8cb479e0a566dfe5ed
 
 COPY --from=build /app/dist /dist
 COPY --from=build /rootfs/ /
