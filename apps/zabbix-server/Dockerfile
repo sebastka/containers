@@ -6,7 +6,7 @@
 #
 # The image carries no entrypoint: it ships zabbix_server and the schema, and the chart renders
 # zabbix_server.conf and loads the schema. See README.md.
-FROM dhi.io/alpine-base:3.24-dev@sha256:9ccc6dabf43c1b2ed284fafc1272864e76dffdff15db8668c1a44490f4eb7dd7 AS build
+FROM dhi.io/alpine-base:3.24-dev@sha256:365f091b7e35dbbb30e9c4c4c88a19994ad1d35a6235442053bb765aa343d5a7 AS build
 ARG VERSION
 
 # Updated with VERSION by .github/workflows/app-downloads.yaml
