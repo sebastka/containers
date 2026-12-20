@@ -20,6 +20,14 @@ FROM docker.io/library/debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31
 ARG PGDG_KEY_FINGERPRINT=B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 ARG MARIADB_KEY_FINGERPRINT=177F4010FE56CA3336300305F1656F24C74CD1D8
 
+# Upstream's build, not Debian's: trixie's age is compiled with go1.24.4, whose standard library
+# carries 67 advisories, and a package rebuild is the only thing that would move it. Version and
+# checksums are updated together by scripts/update-downloads.py.
+ARG AGE_VERSION=v1.4.0
+ARG AGE_SHA256_AMD64=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+ARG AGE_SHA256_ARM64=2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436
+ARG TARGETARCH
+
 # <major>.rolling, not a fixed series: MariaDB ships a new 13.x every quarter and a pinned one
 # stops moving entirely -- 13.0 sat on 13.0.2 while 13.1 and 13.2 came and went, and no datasource
 # covers deb.mariadb.org to say so. This follows the major, which is where the client version
@@ -115,8 +123,26 @@ RUN set -eu; \
     echo 'staged packages:'; cat /tmp/owners.txt; \
     find /rootfs -type f | sort
 
+# Staged after the dpkg bookkeeping above on purpose: these are not dpkg's, so they must not reach
+# the status.d entries, which describe only what was taken from a package.
+RUN set -eu; \
+    case "${TARGETARCH}" in \
+        amd64) sha="${AGE_SHA256_AMD64}" ;; \
+        arm64) sha="${AGE_SHA256_ARM64}" ;; \
+        *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL -o /tmp/age.tar.gz \
+        "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-${TARGETARCH}.tar.gz"; \
+    echo "${sha}  /tmp/age.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/age.tar.gz -C /tmp age/age age/age-keygen age/LICENSE; \
+    install -D -m 755 /tmp/age/age /rootfs/usr/bin/age; \
+    install -D -m 755 /tmp/age/age-keygen /rootfs/usr/bin/age-keygen; \
+    install -D -m 644 /tmp/age/LICENSE /rootfs/usr/share/doc/age/LICENSE; \
+    rm -rf /tmp/age /tmp/age.tar.gz; \
+    /rootfs/usr/bin/age --version
 
-# age, the AWS CLI, gnupg, xz and curl come from Debian and need no Perl, so they are installed
+
+# The AWS CLI, gnupg, xz and curl come from Debian and need no Perl, so they are installed
 # here rather than staged, and the check below holds them to it. perl-base stays: it is Essential,
 # the base image ships it and dpkg depends on it. What the staging avoids is the interpreter proper
 # -- perl, libperl and perl-modules, some 57 MB of it. gnupg, not just gpg: Debian splits the suite, and the agent it pulls in
@@ -128,7 +154,6 @@ ARG VERSION
 RUN set -eu; \
     apt-get update; \
     apt-get install --yes --quiet --no-install-recommends \
-        age \
         awscli \
         ca-certificates \
         curl \
