@@ -13,7 +13,7 @@
 # symlink to pg_wrapper, a Perl script, so postgresql-client drags a Perl interpreter in, and
 # mariadb-client brings one too for tools this image never runs. Taking the three binaries and the
 # libraries they link leaves that behind.
-FROM docker.io/library/debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS build
+FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
 
 # Checked against the keys as downloaded, so a substituted key fails the build rather than signing
 # packages nobody meant to trust
@@ -148,7 +148,7 @@ RUN set -eu; \
 # -- perl, libperl and perl-modules, some 57 MB of it. gnupg, not just gpg: Debian splits the suite, and the agent it pulls in
 # is what holds a secret key -- without it a PGP recipient can be encrypted to but never generated
 # or restored from.
-FROM docker.io/library/debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 ARG VERSION
 
 RUN set -eu; \
