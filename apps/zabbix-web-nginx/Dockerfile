@@ -5,7 +5,7 @@
 #
 # Both carry the frontend: nginx serves the static assets from its copy and php-fpm executes from
 # its own, so neither needs a shared volume. About 60 MB duplicated for one less moving part.
-FROM dhi.io/alpine-base:3.24-dev@sha256:365f091b7e35dbbb30e9c4c4c88a19994ad1d35a6235442053bb765aa343d5a7 AS build
+FROM dhi.io/alpine-base:3.24-dev@sha256:4b27b651840d7272fc134932beb26f5befa49c93a5ebac7452ed9e6387195d72 AS build
 ARG VERSION
 
 # Updated with VERSION by .github/workflows/app-downloads.yaml
