@@ -9,7 +9,7 @@ FROM dhi.io/alpine-base:3.24-dev@sha256:4b27b651840d7272fc134932beb26f5befa49c93
 ARG VERSION
 
 # Updated with VERSION by .github/workflows/app-downloads.yaml
-ARG ZABBIX_SHA256=55469ac599fd1443370ecf4288655d4d62109ad3a686711c4f3e0d428338ca77
+ARG ZABBIX_SHA256=0e4f5255ea8b7a46898e066d4eb0b4b8c32709de6ac4d60584085b748e953d23
 
 RUN apk add --no-cache curl
 
