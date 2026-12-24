@@ -13,7 +13,7 @@
 # and stops the build rather than guess if it can no longer find it -- and this stage rasterises
 # it. The rasteriser and the ICO tool are not in the hardened apk mirror, so they come from
 # upstream Alpine's community repository; nothing from this stage but the .ico reaches the image.
-FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:73d8cf8b4b84ef2734471952568e3939f65b84caf800d0f4be74d776c256d599 AS favicon
+FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:81cccbd19581ed4d4f062931601e9bf099cc086c30e35506f3bc31a721c35581 AS favicon
 ARG ALPINE_BRANCH=v3.24
 
 RUN set -eu; \
