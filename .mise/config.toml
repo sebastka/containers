@@ -10,7 +10,7 @@ actionlint = "1.7.12"
 gh = "2.108.0"
 # droast, not hadolint: it uses the shellcheck pinned below instead of bundling its own, so a
 # shell rule only moves when Renovate bumps shellcheck (#536). Not in mise's registry.
-"github:immanuwell/dockerfile-roast" = "1.9.0"
+"github:immanuwell/dockerfile-roast" = "1.10.0"
 go = "1.27.5"
 jq = "1.8.2"
 lefthook = "2.3.3"
