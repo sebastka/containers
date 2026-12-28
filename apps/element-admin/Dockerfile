@@ -46,7 +46,7 @@ RUN set -eu; \
     icotool --list /favicon.ico
 
 
-FROM dhi.io/node:26-alpine3.24-dev@sha256:9c87d2b4817268b104c4afe7102c7b45fc2ee743ec3eeff5dae6a20c7210740b AS build
+FROM dhi.io/node:26-alpine3.24-dev@sha256:71dd786e9a874d5ef25fd00bc7f14f3ec0fbfff0ebea2110c833bf043e4e317c AS build
 ARG VERSION
 
 ENV PNPM_HOME="/pnpm" \
