@@ -9,8 +9,8 @@
 # already brings into the image. Updated with its sha256 by .github/workflows/app-downloads.yaml
 FROM dhi.io/python:3.14.11-debian13-dev@sha256:2d7d46645faf564051fb39c5cdff3b190157895c284e49b6f3ebe9af031d36eb AS jbig2enc
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-ARG JBIG2ENC_VERSION=0.32
-ARG JBIG2ENC_SHA256=5b3b1c48617e5b1608f916a78038ea867a2c9eb20c2ff34a78a48a243f655c2a
+ARG JBIG2ENC_VERSION=0.33
+ARG JBIG2ENC_SHA256=89a2b5589a13ac3360a9d2c8dd4062597d36de811930cfce6fba2344ebfc12db
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install --yes --quiet --no-install-recommends build-essential cmake curl gzip libleptonica-dev pkg-config
