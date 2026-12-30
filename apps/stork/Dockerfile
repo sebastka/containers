@@ -3,7 +3,7 @@
 # Stork on Docker Hardened Images: installed in the -dev variant (apk, shell), run on the runtime
 # variant, which has no package manager. Both Stork binaries and the LDAP hook link musl and
 # nothing else, so the runtime image gets files only, with no library closure to carry.
-FROM dhi.io/alpine-base:3.24-dev@sha256:997640aa063978bb275e6343b4b1c5bf6bb50a74abdc4cd3f2201c0588bc13db AS build
+FROM dhi.io/alpine-base:3.24-dev@sha256:7ca419b2638d89cc4951e344911059fd667adf185f34bb2a88b9ec4f54e63268 AS build
 ARG VERSION
 
 # ISC publishes Stork to its own Cloudsmith repository; DHI's apk mirror does not carry it. These
