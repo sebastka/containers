@@ -55,7 +55,7 @@ COPY assets/php-fpm.conf /src/php-fpm.conf
 
 # Everything the runtime image gets, under /rootfs: the FPM binary, the extensions and the ini
 # files that load them, the frontend, and the libraries the loader reports for each.
-COPY --from=dhi.io/alpine-base:3.24@sha256:d52e3f5c2588747569a9bc35eb90db50d06c72277f424a904ed7445e4ecacb7b /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb /etc/passwd /etc/group /runtime-etc/
 RUN set -eu; \
     install -D -m 755 /usr/sbin/php-fpm85 /rootfs/usr/sbin/php-fpm85; \
     install -d /rootfs/usr/lib/php85/modules /rootfs/etc/php85/conf.d; \
@@ -82,7 +82,7 @@ RUN set -eu; \
     while read -r lib; do install -D -m 755 "${lib}" "/rootfs${lib}"; done </tmp/needed.txt
 
 
-FROM dhi.io/alpine-base:3.24@sha256:d52e3f5c2588747569a9bc35eb90db50d06c72277f424a904ed7445e4ecacb7b
+FROM dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb
 
 COPY --from=build /rootfs/ /
 
