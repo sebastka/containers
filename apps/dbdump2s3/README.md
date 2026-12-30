@@ -32,6 +32,7 @@ Logical backups of PostgreSQL and MariaDB servers. One dump per database, encryp
 | `S3_BUCKET`, `S3_ENDPOINT` | yes | destination |
 | `CLUSTER` | yes | used in the object key |
 | `WORKDIR` | no | scratch space, defaults to `/tmp` |
+| `XZ_MEMLIMIT` | no | xz's memory ceiling for MariaDB dumps, `256MiB` by default: a size, a percentage of the host's RAM, or `0` for none. xz starts one thread per CPU, ~100 MiB each, and fewer under this ceiling; keep the container's memory limit above it |
 | `HEARTBEAT_URL` | no | fetched once, only on complete success |
 | `OBJECT_LOCK_DAYS` | no | lock every uploaded version for this many days; see below |
 | `OBJECT_LOCK_MODE` | no | `COMPLIANCE` (default) or `GOVERNANCE` |

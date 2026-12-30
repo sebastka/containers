@@ -56,6 +56,25 @@ func Test(t *testing.T) {
 		"sh", "-c",
 		`out=$(/usr/local/bin/dbdump2s3 2>&1) && exit 1; echo "$out" | grep -q "ENCRYPTION must be age or pgp"`)
 
+	// A malformed xz memory limit is refused up front, not by xz after the first dump
+	for _, limit := range []string{"lots", "256 MiB", "-1"} {
+		helpers.RequireCommandSucceeds(t, image,
+			&helpers.ContainerConfig{Env: map[string]string{
+				"DUMP_KIND":     "mariadb",
+				"DB_HOST":       "db",
+				"DATABASES_CSV": "/dev/null",
+				"USERS_CSV":     "/dev/null",
+				"PASSWORD_DIR":  "/dev/null",
+				"S3_BUCKET":     "b",
+				"S3_ENDPOINT":   "https://example.invalid",
+				"CLUSTER":       "c",
+				"AGE_RECIPIENT": "age1example",
+				"XZ_MEMLIMIT":   limit,
+			}},
+			"sh", "-c",
+			`out=$(/usr/local/bin/dbdump2s3 2>&1) && exit 1; echo "$out" | grep -q "XZ_MEMLIMIT must be"`)
+	}
+
 	// A malformed lock setting is refused up front, not discovered after the first upload
 	for _, tc := range []struct{ days, mode, want string }{
 		{"thirty", "COMPLIANCE", "OBJECT_LOCK_DAYS must be a positive number"},

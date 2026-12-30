@@ -27,12 +27,20 @@ HEARTBEAT_URL="${HEARTBEAT_URL:-}"
 WORKDIR="${WORKDIR:-/tmp}"
 OBJECT_LOCK_DAYS="${OBJECT_LOCK_DAYS:-}"
 OBJECT_LOCK_MODE="${OBJECT_LOCK_MODE:-COMPLIANCE}"
+XZ_MEMLIMIT="${XZ_MEMLIMIT:-256MiB}" # Anything xz's --memlimit-compress takes: a size (KiB, MiB, GiB), a percentage of the host's RAM (not the container's), or 0 for no limit.
 
 case "$DUMP_KIND" in
     postgres) DB_PORT="${DB_PORT:-5432}"; EXT="dump" ;;
     mariadb)  DB_PORT="${DB_PORT:-3306}"; EXT="sql.xz" ;;
     *) fail "DUMP_KIND must be postgres or mariadb, got '$DUMP_KIND'" ;;
 esac
+
+# Checked up front, like the settings below, rather than by xz after the first dump
+case "$XZ_MEMLIMIT" in
+    '' | *[!0-9KMGiB%]* | [!0-9]*) fail "XZ_MEMLIMIT must be a size (e.g. 256MiB), a percentage or 0, got '$XZ_MEMLIMIT'" ;;
+esac
+xz --memlimit-compress="$XZ_MEMLIMIT" --info-memory >/dev/null 2>&1 \
+    || fail "XZ_MEMLIMIT must be a size (e.g. 256MiB), a percentage or 0, got '$XZ_MEMLIMIT'"
 
 # Only the chosen one is required, so neither consumer has to set the other's variables. age is the
 # default, which is what this image did before it could do PGP.
@@ -159,7 +167,8 @@ for db in $databases; do
             || { log "mariadb-dump failed for '$db'"; failed=1; rm -f "$raw"; continue; }
         # Dumped to a file and compressed separately rather than piped: this shell has no reliable
         # pipefail, so `dump | xz` would report xz's exit status and happily archive an error.
-        xz -T0 -6 -c "$raw" > "$out" || { log "xz failed for '$db'"; failed=1; rm -f "$raw" "$out"; continue; }
+        xz -T0 -6 --memlimit-compress="$XZ_MEMLIMIT" -c "$raw" > "$out" \
+            || { log "xz failed for '$db'"; failed=1; rm -f "$raw" "$out"; continue; }
         rm -f "$raw"
         xz -t "$out" 2>/dev/null \
             || { log "dump of '$db' is unreadable -- not uploading"; failed=1; rm -f "$out"; continue; }
