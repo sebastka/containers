@@ -155,7 +155,7 @@ RUN \
         /rootfs/usr/local/bin/bsdtar /rootfs/usr/local/bin/bsdunzip /rootfs/usr/lib/archive-tools/*
 
 
-FROM dhi.io/python:3.15.3-alpine3.24@sha256:cfe9265f0f2d394d0e7efbaae0b9aa704bb62b644457d1d6180dc8d3a519a3cd
+FROM dhi.io/python:3.15.3-alpine3.24@sha256:9f221ee35e97b3e88d55a7e38c15d84e2f3478e73b692a89f974f3d46e865126
 
 ENV DELUGE_BIN="deluged" \
     XDG_CONFIG_HOME="/config" \
