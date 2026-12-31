@@ -87,9 +87,9 @@ lock() {
 
     _now=$(date -u +%s)
     _until=$(( _now + OBJECT_LOCK_DAYS * 86400 ))
-    aws --endpoint-url "$S3_ENDPOINT" s3api put-object-retention --bucket "$S3_BUCKET" --key "$1" --version-id "$_version" --retention "Mode=${OBJECT_LOCK_MODE},RetainUntilDate=$(date -u -d "@${_until}" +%Y-%m-%dT%H:%M:%SZ)" || log "setting the lock on ${1} failed; checking for an existing one"
+    aws --endpoint-url "$S3_ENDPOINT" s3api put-object-retention --bucket "$S3_BUCKET" --key "$1" --version-id="$_version" --retention "Mode=${OBJECT_LOCK_MODE},RetainUntilDate=$(date -u -d "@${_until}" +%Y-%m-%dT%H:%M:%SZ)" || log "setting the lock on ${1} failed; checking for an existing one"
 
-    _lock=$(aws --endpoint-url "$S3_ENDPOINT" s3api head-object --bucket "$S3_BUCKET" --key "$1" --version-id "$_version" --query '[ObjectLockMode,ObjectLockRetainUntilDate]' --output text) || { log "cannot read the lock of ${1}"; return 1; }
+    _lock=$(aws --endpoint-url "$S3_ENDPOINT" s3api head-object --bucket "$S3_BUCKET" --key "$1" --version-id="$_version" --query '[ObjectLockMode,ObjectLockRetainUntilDate]' --output text) || { log "cannot read the lock of ${1}"; return 1; }
     _mode=$(printf '%s' "$_lock" | cut -f1)
     _date=$(printf '%s' "$_lock" | cut -f2)
     [ "$_mode" = "$OBJECT_LOCK_MODE" ] || { log "${1} is not locked in ${OBJECT_LOCK_MODE} mode (got '${_mode}')"; return 1; }
