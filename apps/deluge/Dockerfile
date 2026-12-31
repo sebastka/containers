@@ -70,9 +70,9 @@ ARG TARGETARCH
 
 # 7-Zip's own static Linux build, as 7zr for the Extractor plugin (.7z)
 # 7-Zip, UnRAR and DB-IP: updated with their sha256 by .github/workflows/app-downloads.yaml
-ARG SEVENZIP_VERSION=26.06
-ARG SEVENZIP_SHA256_AMD64=2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e
-ARG SEVENZIP_SHA256_ARM64=edcc408aacce77da5223728f2eceb5e9f6dc713b8a9df934ad21e2a7f7560627
+ARG SEVENZIP_VERSION=26.07
+ARG SEVENZIP_SHA256_AMD64=727abe35ce156da6eb45c369467e2d10ca22939b647fe5c011745d9556a55615
+ARG SEVENZIP_SHA256_ARM64=0258c6db458e72ea7bdcf7537f5ea7a0668b6427dd87858aebec715a31d6149b
 
 # UnRAR, built from RARLAB's source (their Linux binaries are x64 only), for the Extractor plugin
 # (.rar). The latest stable source: unrarsrc-7.3.x are 7.30 betas.
