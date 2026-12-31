@@ -7,7 +7,7 @@
 # jbig2enc, for OCRmyPDF's lossless JBIG2 optimisation: not in Debian. Built from its author's
 # release tag (paperless-ngx/builder only has 0.30 packages). Links Leptonica, which Tesseract
 # already brings into the image. Updated with its sha256 by .github/workflows/app-downloads.yaml
-FROM dhi.io/python:3.14.11-debian13-dev@sha256:47be3713d85757dbae738ec75b708a198928f8861a754e53e3ca895e640a6428 AS jbig2enc
+FROM dhi.io/python:3.14.11-debian13-dev@sha256:f79faa1f82d3f29a214cf6792cb8f7c0648309fa8d59fc757a0cce0d24008182 AS jbig2enc
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG JBIG2ENC_VERSION=0.33
 ARG JBIG2ENC_SHA256=89a2b5589a13ac3360a9d2c8dd4062597d36de811930cfce6fba2344ebfc12db
@@ -26,7 +26,7 @@ RUN \
     && /out/jbig2 --version
 
 
-FROM dhi.io/python:3.14.11-debian13-dev@sha256:47be3713d85757dbae738ec75b708a198928f8861a754e53e3ca895e640a6428 AS build
+FROM dhi.io/python:3.14.11-debian13-dev@sha256:f79faa1f82d3f29a214cf6792cb8f7c0648309fa8d59fc757a0cce0d24008182 AS build
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG VERSION
 
