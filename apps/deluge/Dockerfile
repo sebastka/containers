@@ -7,7 +7,7 @@
 # developed against (it requires >= 1.2, and also runs on 2.1). PyPI only has musl wheels of 2.1, up
 # to Python 3.13. Boost.Python, libtorrent and the C++ runtime are linked statically into the
 # binding, which then only needs musl and the runtime image's OpenSSL.
-FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:781057a55f45b423a517d64b1051aacc4a78223f8a7c6a0f928a8fef0e64ba85 AS libtorrent
+FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:9ae452d4fbb08b00bc1e7f2ee829baae3b0a6e137f337586754eb00b78636de1 AS libtorrent
 
 # Updated with their sha256 by .github/workflows/app-downloads.yaml
 ARG BOOST_VERSION=1.93.0
@@ -64,7 +64,7 @@ RUN \
     && PYTHONPATH=/out python3 -c 'import libtorrent; print("libtorrent", libtorrent.__version__)'
 
 
-FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:781057a55f45b423a517d64b1051aacc4a78223f8a7c6a0f928a8fef0e64ba85 AS build
+FROM dhi.io/python:3.15.3-alpine3.24-dev@sha256:9ae452d4fbb08b00bc1e7f2ee829baae3b0a6e137f337586754eb00b78636de1 AS build
 ARG VERSION
 ARG TARGETARCH
 
