@@ -6,7 +6,7 @@
 #
 # The image carries no entrypoint: it ships zabbix_server and the schema, and the chart renders
 # zabbix_server.conf and loads the schema. See README.md.
-FROM dhi.io/alpine-base:3.24-dev@sha256:7ca419b2638d89cc4951e344911059fd667adf185f34bb2a88b9ec4f54e63268 AS build
+FROM dhi.io/alpine-base:3.25-dev@sha256:c56e01c1a7aba67c8a26e32f1327111aa600f9cee58d78002d01c6f2de702bb7 AS build
 ARG VERSION
 
 # Updated with VERSION by .github/workflows/app-downloads.yaml
@@ -93,7 +93,7 @@ RUN set -eu; \
 
 # The account, written out rather than created: this busybox has no getent, and these are the ids
 # upstream uses and the homelab Deployment pins with runAsUser 1997 / runAsGroup 1995
-COPY --from=dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/alpine-base:3.25@sha256:7088ae76cf22eed5f755fb88d42630d50cb13f2f4c8ff2fe68a74ec7d5152f67 /etc/passwd /etc/group /runtime-etc/
 RUN set -eu; \
     install -d /rootfs/etc; \
     cp /runtime-etc/passwd /runtime-etc/group /rootfs/etc/; \
@@ -102,7 +102,7 @@ RUN set -eu; \
     install -d -o 1997 -g 1995 /rootfs/var/lib/zabbix
 
 
-FROM dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb
+FROM dhi.io/alpine-base:3.25@sha256:7088ae76cf22eed5f755fb88d42630d50cb13f2f4c8ff2fe68a74ec7d5152f67
 
 COPY --from=build /rootfs/ /
 
