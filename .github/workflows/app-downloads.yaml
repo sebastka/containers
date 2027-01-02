@@ -64,7 +64,7 @@ jobs:
       # deluge's script recompiles requirements.txt with uv. Only uv: the scripts are standard
       # library otherwise, and installing go and node here would cost more than the job
       - name: Setup Mise
-        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+        uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.12.23
