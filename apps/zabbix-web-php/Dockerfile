@@ -24,8 +24,9 @@ RUN set -eu; \
     base_branch="$(sed -n 's|.*/alpine/\(v[0-9][0-9.]*\)/.*|\1|p' /etc/apk/repositories | head -1)"; \
     [ "${base_branch}" = "${ALPINE_BRANCH}" ] \
         || { echo "ALPINE_BRANCH is ${ALPINE_BRANCH} but the base image is ${base_branch}" >&2; exit 1; }; \
-    printf -- 'https://dl-cdn.alpinelinux.org/alpine/%s/community\n' "${ALPINE_BRANCH}" \
-        >>/etc/apk/repositories; \
+    grep -qF "/alpine/${ALPINE_BRANCH}/community" /etc/apk/repositories \
+        || printf -- 'https://dl-cdn.alpinelinux.org/alpine/%s/community\n' "${ALPINE_BRANCH}" \
+            >>/etc/apk/repositories; \
     apk add --no-cache curl \
         php85-fpm \
         php85-bcmath \
