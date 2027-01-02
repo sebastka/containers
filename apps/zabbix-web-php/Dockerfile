@@ -10,7 +10,7 @@
 # pgsql and sockets. pgsql alone is fatal, since the frontend could not reach its database.
 # Checked against php-8.6.0 from the mirror on 2026-12-05. The base layers are still the hardened
 # ones; the PHP packages are stock Alpine.
-FROM dhi.io/alpine-base:3.24-dev@sha256:7ca419b2638d89cc4951e344911059fd667adf185f34bb2a88b9ec4f54e63268 AS build
+FROM dhi.io/alpine-base:3.25-dev@sha256:c56e01c1a7aba67c8a26e32f1327111aa600f9cee58d78002d01c6f2de702bb7 AS build
 ARG VERSION
 
 # Updated with VERSION by .github/workflows/app-downloads.yaml
@@ -18,7 +18,7 @@ ARG ZABBIX_SHA256=0e4f5255ea8b7a46898e066d4eb0b4b8c32709de6ac4d60584085b748e953d
 
 # Spelled out because these images ship no /etc/alpine-release to read it from, and checked against
 # the base's own repository so a base bumped to a new Alpine fails here rather than mixing branches
-ARG ALPINE_BRANCH=v3.24
+ARG ALPINE_BRANCH=v3.25
 
 RUN set -eu; \
     base_branch="$(sed -n 's|.*/alpine/\(v[0-9][0-9.]*\)/.*|\1|p' /etc/apk/repositories | head -1)"; \
@@ -55,7 +55,7 @@ COPY assets/php-fpm.conf /src/php-fpm.conf
 
 # Everything the runtime image gets, under /rootfs: the FPM binary, the extensions and the ini
 # files that load them, the frontend, and the libraries the loader reports for each.
-COPY --from=dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/alpine-base:3.25@sha256:7088ae76cf22eed5f755fb88d42630d50cb13f2f4c8ff2fe68a74ec7d5152f67 /etc/passwd /etc/group /runtime-etc/
 RUN set -eu; \
     install -D -m 755 /usr/sbin/php-fpm85 /rootfs/usr/sbin/php-fpm85; \
     install -d /rootfs/usr/lib/php85/modules /rootfs/etc/php85/conf.d; \
@@ -82,7 +82,7 @@ RUN set -eu; \
     while read -r lib; do install -D -m 755 "${lib}" "/rootfs${lib}"; done </tmp/needed.txt
 
 
-FROM dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb
+FROM dhi.io/alpine-base:3.25@sha256:7088ae76cf22eed5f755fb88d42630d50cb13f2f4c8ff2fe68a74ec7d5152f67
 
 COPY --from=build /rootfs/ /
 
