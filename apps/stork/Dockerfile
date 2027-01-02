@@ -3,7 +3,7 @@
 # Stork on Docker Hardened Images: installed in the -dev variant (apk, shell), run on the runtime
 # variant, which has no package manager. Both Stork binaries and the LDAP hook link musl and
 # nothing else, so the runtime image gets files only, with no library closure to carry.
-FROM dhi.io/alpine-base:3.24-dev@sha256:7ca419b2638d89cc4951e344911059fd667adf185f34bb2a88b9ec4f54e63268 AS build
+FROM dhi.io/alpine-base:3.25-dev@sha256:c56e01c1a7aba67c8a26e32f1327111aa600f9cee58d78002d01c6f2de702bb7 AS build
 ARG VERSION
 
 # ISC publishes Stork to its own Cloudsmith repository; DHI's apk mirror does not carry it. These
@@ -11,7 +11,7 @@ ARG VERSION
 # it is named here and checked against the base below. It stays an argument rather than being
 # derived outright: when a new Alpine lands before ISC has published for it, pinning the older
 # branch on purpose is the way out, and the check then states the mismatch instead of hiding it.
-ARG ALPINE_BRANCH=v3.24
+ARG ALPINE_BRANCH=v3.25
 
 RUN set -eu; \
     base_branch="$(sed -n 's|.*/alpine/\(v[0-9][0-9.]*\)/.*|\1|p' /etc/apk/repositories | head -1)"; \
@@ -29,7 +29,7 @@ RUN set -eu; \
         isc-stork-server-hook-ldap=~"${VERSION}"
 
 # The runtime image's own accounts, to append to rather than replace
-COPY --from=dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb /etc/passwd /etc/group /runtime-etc/
+COPY --from=dhi.io/alpine-base:3.25@sha256:7088ae76cf22eed5f755fb88d42630d50cb13f2f4c8ff2fe68a74ec7d5152f67 /etc/passwd /etc/group /runtime-etc/
 
 # Everything the runtime image gets, staged under /rootfs. The package's pre-install script cannot
 # create the account here, since DHI's busybox has no getent, so it is written out instead -- with
@@ -49,7 +49,7 @@ RUN set -eu; \
     install -d -o 100 -g 101 /rootfs/var/lib/stork-server
 
 
-FROM dhi.io/alpine-base:3.24@sha256:065d040c7e258bb07ff24e40925d484c96f4aa22893ff47594831a870eda50fb
+FROM dhi.io/alpine-base:3.25@sha256:7088ae76cf22eed5f755fb88d42630d50cb13f2f4c8ff2fe68a74ec7d5152f67
 
 COPY --from=build /rootfs/ /
 
