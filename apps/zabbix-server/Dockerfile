@@ -21,10 +21,12 @@ RUN apk add --no-cache \
         g++ \
         libevent-dev \
         libpq-dev \
+        libssh-dev \
         libxml2-dev \
         linux-headers \
         make \
         net-snmp-dev \
+        openipmi-dev \
         openldap-dev \
         openssl-dev \
         pcre2-dev \
@@ -33,10 +35,11 @@ RUN apk add --no-cache \
         zlib-dev
 
 WORKDIR /src
-# Upstream's --with- set less three whose -dev packages the hardened apk mirror does not carry:
-# libssh (SSH agent items), openipmi (IPMI polling) and libmodbus (Modbus items). SNMP, HTTP agent
-# items and webhook media types, ODBC checks, VMware and XML preprocessing are all still in. Only
-# --enable-server differs from upstream otherwise, and the hardening flags are theirs.
+# Upstream's --with- set less --with-libmodbus, which only the agent reads: HAVE_LIBMODBUS is used
+# under src/libs/zbxsysinfo/agent and src/go/plugins, never in src/zabbix_server, so it links
+# nothing into a --enable-server build. libssh (SSH checks) and openipmi (IPMI polling) were
+# dropped while alpine-base pointed at the hardened mirror, which carries main alone; from 3.25 it
+# points at stock Alpine, where their -dev packages live. The hardening flags are upstream's.
 RUN set -eu; \
     curl -fsSL -o zabbix.tar.gz \
         "https://cdn.zabbix.com/zabbix/sources/stable/${VERSION%.*}/zabbix-${VERSION}.tar.gz"; \
@@ -58,7 +61,9 @@ RUN set -eu; \
         --with-libpcre2 \
         --with-libxml2 \
         --with-net-snmp \
+        --with-openipmi \
         --with-openssl \
+        --with-ssh \
         --with-unixodbc \
         --silent; \
     make -j"$(nproc)" -s
