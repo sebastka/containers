@@ -21,8 +21,9 @@ RUN set -eu; \
     [ -n "${base_branch}" ] || { echo "cannot read the Alpine branch from /etc/apk/repositories" >&2; exit 1; }; \
     [ "${base_branch}" = "${ALPINE_BRANCH}" ] \
         || { echo "ALPINE_BRANCH is ${ALPINE_BRANCH} but the base image is on ${base_branch}" >&2; exit 1; }; \
-    printf -- 'https://dl-cdn.alpinelinux.org/alpine/%s/community\n' "${ALPINE_BRANCH}" \
-        >>/etc/apk/repositories; \
+    grep -qF "/alpine/${ALPINE_BRANCH}/community" /etc/apk/repositories \
+        || printf -- 'https://dl-cdn.alpinelinux.org/alpine/%s/community\n' "${ALPINE_BRANCH}" \
+            >>/etc/apk/repositories; \
     apk add --no-cache icoutils rsvg-convert
 
 COPY scripts/extract-logo.py /extract-logo.py
