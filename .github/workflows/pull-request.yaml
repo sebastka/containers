@@ -108,7 +108,7 @@ jobs:
         uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.23
+          version: 2027.1.1
           install_args: --locked
 
       - name: Restore Go Modules
@@ -140,7 +140,7 @@ jobs:
         uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.23
+          version: 2027.1.1
           install_args: --locked
 
       # droast.toml sets shellcheck.mode = "required": a missing shellcheck fails rather than
@@ -163,7 +163,7 @@ jobs:
         uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.23
+          version: 2027.1.1
           install_args: --locked
 
       # Through the mise task, so this and the pre-commit hook check the same files with the same
@@ -186,7 +186,7 @@ jobs:
         uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.23
+          version: 2027.1.1
           install_args: --locked actionlint shellcheck zizmor
 
       # Run directly rather than through home-operations/.github's workflow-lint action, which
