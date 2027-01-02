@@ -343,6 +343,20 @@
       automergeType: 'pr',
     },
     {
+      // mise is CalVer, so every January the year rolls and Renovate reads 2026.12.23 -> 2027.1.1
+      // as a major, which the blanket rule above then refuses to auto-merge. Majors are held back
+      // for breaking changes, and a date is not one. A mise that breaks the build fails these
+      // checks first, which is what gates the merge either way.
+      description: [
+        'Auto-merge the mise CLI, whose CalVer year rollover reads as a major',
+      ],
+      matchDepNames: [
+        'jdx/mise',
+      ],
+      automerge: true,
+      automergeType: 'pr',
+    },
+    {
       // Paperless installs upstream's uv.lock as is, and that lock predates Python 3.15: as of
       // paperless-ngx 3.5.1, eighteen of the packages it installs have no wheel usable on 3.15
       // (counting abi3 wheels, which are forward-compatible), among them numpy, scipy, lxml,
